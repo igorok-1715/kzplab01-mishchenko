@@ -1,3 +1,4 @@
+
 package ua.lpnu.kzp;
 
 import java.io.IOException;
@@ -5,33 +6,42 @@ import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Універсальний CSV-експортер на основі Reflection API.
+ * Універсальний CSV-експортер на основі Reflection API
+ * з підтримкою кешування та успадкованих полів.
  */
-public final class CsvExporter<T> {
+public final class CsvExporter<T> implements Exporter<T> {
 
     private final Class<T> type;
+    private final boolean useCache;
 
+    /**
+     * Створює експортер з увімкненим кешуванням.
+     */
     public CsvExporter(Class<T> type) {
-        this.type = type;
+        this(type, true);
     }
 
     /**
-     * Отримує поля з анотацією @CsvColumn
-     * та сортує їх за порядком колонок.
+     * Дозволяє вибрати режим кешування.
+     */
+    public CsvExporter(Class<T> type, boolean useCache) {
+        this.type = type;
+        this.useCache = useCache;
+    }
+
+    /**
+     * Отримує анотовані поля з кешем або без нього.
      */
     private List<Field> getFields() {
-        return Arrays.stream(type.getDeclaredFields())
-                .filter(field ->
-                        field.isAnnotationPresent(CsvColumn.class))
-                .sorted(Comparator.comparingInt(field ->
-                        field.getAnnotation(CsvColumn.class).order()))
-                .toList();
+        if (useCache) {
+            return CsvFieldResolver.getFields(type);
+        }
+
+        return CsvFieldResolver.getFieldsWithoutCache(type);
     }
 
     /**
@@ -75,8 +85,6 @@ public final class CsvExporter<T> {
      */
     private String getValue(Field field, T item) {
         try {
-            field.setAccessible(true);
-
             Object value = field.get(item);
 
             return value == null ? "" : value.toString();
@@ -91,6 +99,7 @@ public final class CsvExporter<T> {
     /**
      * Формує повний CSV-документ.
      */
+    @Override
     public String export(List<T> items) {
         return header() + "\n"
                 + items.stream()
@@ -99,9 +108,9 @@ public final class CsvExporter<T> {
     }
 
     /**
-     * Записує CSV-документ у файл
-     * із явним кодуванням UTF-8.
+     * Записує CSV-документ у файл у кодуванні UTF-8.
      */
+    @Override
     public void exportToFile(List<T> items, Path path) {
         try {
             Path parent = path.getParent();

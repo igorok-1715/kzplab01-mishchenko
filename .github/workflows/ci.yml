@@ -1,3 +1,4 @@
+
 name: CI
 run-name: ${{ github.event.pull_request.title || github.event.head_commit.message || github.ref_name }}
 
@@ -14,7 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+
     runs-on: ${{ matrix.os }}
+
     steps:
       - uses: actions/checkout@v5
 
@@ -47,9 +50,35 @@ jobs:
         shell: bash
         run: test "${GITHUB_REF_NAME}" = "v${{ steps.version.outputs.value }}"
 
+      - name: Generate CSV and JSON files
+        shell: bash
+        run: |
+          java -cp target/lab01-${{ steps.version.outputs.value }}.jar ua.lpnu.kzp.ExportDemo
+
+      - name: Check exported files
+        shell: bash
+        run: |
+          test -s target/exports/parcels.csv
+          test -s target/exports/parcels.json
+          echo "CSV and JSON files generated successfully"
+
       - name: Upload JAR
         uses: actions/upload-artifact@v5
         with:
           name: jar-${{ matrix.os }}-${{ github.run_number }}
           path: target/lab01-${{ steps.version.outputs.value }}.jar
+          if-no-files-found: error
+
+      - name: Upload CSV
+        uses: actions/upload-artifact@v5
+        with:
+          name: csv-${{ matrix.os }}-${{ github.run_number }}
+          path: target/exports/parcels.csv
+          if-no-files-found: error
+
+      - name: Upload JSON
+        uses: actions/upload-artifact@v5
+        with:
+          name: json-${{ matrix.os }}-${{ github.run_number }}
+          path: target/exports/parcels.json
           if-no-files-found: error
