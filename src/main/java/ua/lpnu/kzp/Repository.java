@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
- * Узагальнене сховище об'єктів із пошуком за ключем.
+ * Узагальнене сховище об'єктів із пошуком
+ * за ключем та заданою умовою.
  *
  * @param <T> тип об'єктів сховища
  */
@@ -52,6 +54,25 @@ public final class Repository<T> {
 
     public List<T> findAll() {
         return List.copyOf(storage.values());
+    }
+
+    /**
+     * Повертає записи, які відповідають заданій умові.
+     *
+     * @param predicate умова пошуку
+     * @return список знайдених записів
+     * @throws DataStorageException якщо умова дорівнює null
+     */
+    public List<T> find(Predicate<? super T> predicate) {
+        if (predicate == null) {
+            throw new DataStorageException(
+                    "Умова пошуку не може бути null");
+        }
+
+        return storage.values()
+                .stream()
+                .filter(predicate)
+                .toList();
     }
 
     public boolean deleteById(String key) {

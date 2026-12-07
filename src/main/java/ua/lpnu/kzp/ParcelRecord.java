@@ -3,37 +3,79 @@ package ua.lpnu.kzp;
 import java.util.List;
 
 /**
- * Предметна модель доставлення посилок.
- * Варіант №15.
+ * Запис про доставлення посилки.
+ *
+ * @param trackingNumber номер посилки
+ * @param weightKg вага в кілограмах
+ * @param dimensions габарити
+ * @param city місто доставлення
+ * @param status статус посилки
  */
 public record ParcelRecord(
 
-        @CsvColumn(name = "Номер", order = 1)
+        @CsvColumn("Номер")
         String trackingNumber,
 
-        @CsvColumn(name = "Вага", order = 2)
+        @CsvColumn("Вага")
         double weightKg,
 
-        @CsvColumn(name = "Габарити", order = 3)
+        @CsvColumn("Габарити")
         String dimensions,
 
-        @CsvColumn(name = "Місто", order = 4)
+        @CsvColumn("Місто")
         String city,
 
-        @CsvColumn(name = "Статус", order = 5)
+        @CsvColumn("Статус")
         ParcelStatus status
-
 ) {
 
     /**
-     * Створює посилку з CSV-запису.
+     * Канонічний конструктор із перевіркою інваріантів.
+     */
+    public ParcelRecord {
+
+        if (trackingNumber == null || trackingNumber.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Номер посилки не може бути порожнім");
+        }
+
+        if (!Double.isFinite(weightKg) || weightKg <= 0) {
+            throw new IllegalArgumentException(
+                    "Вага повинна бути додатним скінченним числом");
+        }
+
+        if (dimensions == null || dimensions.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Габарити не можуть бути порожніми");
+        }
+
+        if (city == null || city.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Місто не може бути порожнім");
+        }
+
+        if (status == null) {
+            throw new IllegalArgumentException(
+                    "Статус не може бути null");
+        }
+    }
+
+    /**
+     * Відновлює посилку з одного CSV-запису.
+     *
+     * @param line CSV-запис
+     * @return відновлена посилка
      */
     public static ParcelRecord fromCsv(String line) {
         return fromCsvFields(CsvParser.parseLine(line));
     }
 
     /**
-     * Створює посилку зі списку CSV-полів.
+     * Відновлює посилку з CSV-полів.
+     *
+     * @param fields список CSV-полів
+     * @return відновлена посилка
+     * @throws DataStorageException якщо дані некоректні
      */
     public static ParcelRecord fromCsvFields(
             List<String> fields) {
@@ -50,25 +92,16 @@ public record ParcelRecord(
                         "CSV-поля не можуть містити null");
             }
 
-            String trackingNumber = fields.get(0);
-            double weightKg = Double.parseDouble(fields.get(1));
-            String dimensions = fields.get(2);
-            String city = fields.get(3);
+            String city = fields.get(0);
+            String dimensions = fields.get(1);
 
             ParcelStatus status =
-                    ParcelStatus.valueOf(fields.get(4));
+                    ParcelStatus.valueOf(fields.get(2));
 
-            if (trackingNumber.isBlank()
-                    || dimensions.isBlank()
-                    || city.isBlank()) {
-                throw new IllegalArgumentException(
-                        "Обов'язкові поля не можуть бути порожніми");
-            }
+            String trackingNumber = fields.get(3);
 
-            if (!Double.isFinite(weightKg) || weightKg <= 0) {
-                throw new IllegalArgumentException(
-                        "Вага повинна бути додатним скінченним числом");
-            }
+            double weightKg =
+                    Double.parseDouble(fields.get(4));
 
             return new ParcelRecord(
                     trackingNumber,

@@ -8,18 +8,21 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Тести імпорту CSV та round-trip для посилок.
+ * Тести імпорту CSV, round-trip
+ * та інваріантів запису ParcelRecord.
  */
 class ParcelRecordTest {
 
     private final CsvExporter<ParcelRecord> exporter =
             new CsvExporter<>(ParcelRecord.class);
 
+    // Тести CSV-імпорту
+
     @Test
     void fromCsvCreatesCorrectRecord() {
 
         ParcelRecord parcel = ParcelRecord.fromCsv(
-                "P001,2.5,20x15x10,Львів,IN_TRANSIT");
+                "Львів,20x15x10,IN_TRANSIT,P001,2.5");
 
         assertEquals("P001", parcel.trackingNumber());
         assertEquals(2.5, parcel.weightKg());
@@ -33,11 +36,11 @@ class ParcelRecordTest {
 
         ParcelRecord parcel = ParcelRecord.fromCsvFields(
                 List.of(
-                        "P002",
-                        "10.0",
-                        "50x40x30",
                         "Київ",
-                        "DELIVERED"
+                        "50x40x30",
+                        "DELIVERED",
+                        "P002",
+                        "10.0"
                 )
         );
 
@@ -47,6 +50,8 @@ class ParcelRecordTest {
         assertEquals("Київ", parcel.city());
         assertEquals(ParcelStatus.DELIVERED, parcel.status());
     }
+
+    // Round-trip тести
 
     @Test
     void roundTripPreservesSimpleRecord() {
@@ -130,12 +135,14 @@ class ParcelRecordTest {
         assertEquals(original, restored);
     }
 
+    // Негативні тести CSV-імпорту
+
     @Test
     void rejectsIncorrectFieldCount() {
 
         assertThrows(
                 DataStorageException.class,
-                () -> ParcelRecord.fromCsv("P001,2.5")
+                () -> ParcelRecord.fromCsv("Львів,20x15x10")
         );
     }
 
@@ -145,7 +152,7 @@ class ParcelRecordTest {
         DataStorageException exception = assertThrows(
                 DataStorageException.class,
                 () -> ParcelRecord.fromCsv(
-                        "P001,abc,20x15x10,Львів,IN_TRANSIT")
+                        "Львів,20x15x10,IN_TRANSIT,P001,abc")
         );
 
         assertInstanceOf(
@@ -160,7 +167,7 @@ class ParcelRecordTest {
         assertThrows(
                 DataStorageException.class,
                 () -> ParcelRecord.fromCsv(
-                        "P001,-2.5,20x15x10,Львів,IN_TRANSIT")
+                        "Львів,20x15x10,IN_TRANSIT,P001,-2.5")
         );
     }
 
@@ -170,7 +177,7 @@ class ParcelRecordTest {
         assertThrows(
                 DataStorageException.class,
                 () -> ParcelRecord.fromCsv(
-                        "P001,0,20x15x10,Львів,IN_TRANSIT")
+                        "Львів,20x15x10,IN_TRANSIT,P001,0")
         );
     }
 
@@ -180,7 +187,7 @@ class ParcelRecordTest {
         assertThrows(
                 DataStorageException.class,
                 () -> ParcelRecord.fromCsv(
-                        "P001,NaN,20x15x10,Львів,IN_TRANSIT")
+                        "Львів,20x15x10,IN_TRANSIT,P001,NaN")
         );
     }
 
@@ -190,7 +197,7 @@ class ParcelRecordTest {
         DataStorageException exception = assertThrows(
                 DataStorageException.class,
                 () -> ParcelRecord.fromCsv(
-                        "P001,2.5,20x15x10,Львів,CANCELLED")
+                        "Львів,20x15x10,CANCELLED,P001,2.5")
         );
 
         assertInstanceOf(
@@ -205,7 +212,7 @@ class ParcelRecordTest {
         assertThrows(
                 DataStorageException.class,
                 () -> ParcelRecord.fromCsv(
-                        ",2.5,20x15x10,Львів,IN_TRANSIT")
+                        "Львів,20x15x10,IN_TRANSIT,,2.5")
         );
     }
 
@@ -215,7 +222,7 @@ class ParcelRecordTest {
         assertThrows(
                 DataStorageException.class,
                 () -> ParcelRecord.fromCsv(
-                        "P001,2.5,20x15x10,,IN_TRANSIT")
+                        ",20x15x10,IN_TRANSIT,P001,2.5")
         );
     }
 
@@ -235,11 +242,11 @@ class ParcelRecordTest {
                 DataStorageException.class,
                 () -> ParcelRecord.fromCsvFields(
                         Arrays.asList(
-                                "P001",
-                                "2.5",
-                                "20x15x10",
                                 null,
-                                "IN_TRANSIT"
+                                "20x15x10",
+                                "IN_TRANSIT",
+                                "P001",
+                                "2.5"
                         )
                 )
         );
@@ -247,6 +254,100 @@ class ParcelRecordTest {
         assertInstanceOf(
                 IllegalArgumentException.class,
                 exception.getCause()
+        );
+    }
+
+    // Тести інваріантів канонічного конструктора
+
+    @Test
+    void constructorAcceptsValidRecord() {
+
+        ParcelRecord parcel = assertDoesNotThrow(
+                () -> new ParcelRecord(
+                        "P001", 2.5, "20x15x10",
+                        "Львів", ParcelStatus.IN_TRANSIT)
+        );
+
+        assertEquals("P001", parcel.trackingNumber());
+        assertEquals(2.5, parcel.weightKg());
+        assertEquals("20x15x10", parcel.dimensions());
+        assertEquals("Львів", parcel.city());
+        assertEquals(ParcelStatus.IN_TRANSIT, parcel.status());
+    }
+
+    @Test
+    void constructorRejectsInvalidTrackingNumber() {
+
+        for (String number : Arrays.asList(null, "", "   ")) {
+
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> new ParcelRecord(
+                            number, 2.5, "20x15x10",
+                            "Львів", ParcelStatus.IN_TRANSIT)
+            );
+        }
+    }
+
+    @Test
+    void constructorRejectsInvalidWeight() {
+
+        double[] invalidWeights = {
+                -2.5,
+                0.0,
+                -0.0,
+                Double.NaN,
+                Double.POSITIVE_INFINITY,
+                Double.NEGATIVE_INFINITY
+        };
+
+        for (double weight : invalidWeights) {
+
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> new ParcelRecord(
+                            "P001", weight, "20x15x10",
+                            "Львів", ParcelStatus.IN_TRANSIT)
+            );
+        }
+    }
+
+    @Test
+    void constructorRejectsInvalidDimensions() {
+
+        for (String dimensions : Arrays.asList(null, "", "   ")) {
+
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> new ParcelRecord(
+                            "P001", 2.5, dimensions,
+                            "Львів", ParcelStatus.IN_TRANSIT)
+            );
+        }
+    }
+
+    @Test
+    void constructorRejectsInvalidCity() {
+
+        for (String city : Arrays.asList(null, "", "   ")) {
+
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> new ParcelRecord(
+                            "P001", 2.5, "20x15x10",
+                            city, ParcelStatus.IN_TRANSIT)
+            );
+        }
+    }
+
+    @Test
+    void constructorRejectsNullStatus() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new ParcelRecord(
+                        "P001", 2.5, "20x15x10",
+                        "Львів", null)
         );
     }
 }

@@ -2,25 +2,26 @@ package ua.lpnu.kzp;
 
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Тести кешування Reflection-полів
- * та підтримки успадкування.
+ * Тести кешування Reflection-полів,
+ * сортування та підтримки успадкування.
  */
 class CsvFieldResolverTest {
 
     static class BaseParcel {
 
-        @CsvColumn(name = "Номер", order = 1)
+        @CsvColumn("Номер")
         private final String trackingNumber = "P001";
     }
 
     static class ExtendedParcel extends BaseParcel {
 
-        @CsvColumn(name = "Місто", order = 2)
+        @CsvColumn("Місто")
         private final String city = "Львів";
     }
 
@@ -49,10 +50,10 @@ class CsvFieldResolverTest {
         CsvExporter<ExtendedParcel> exporter =
                 new CsvExporter<>(ExtendedParcel.class);
 
-        assertEquals("Номер,Місто", exporter.header());
+        assertEquals("Місто,Номер", exporter.header());
 
         assertEquals(
-                "P001,Львів",
+                "Львів,P001",
                 exporter.row(new ExtendedParcel())
         );
     }
@@ -109,6 +110,34 @@ class CsvFieldResolverTest {
         assertEquals(
                 uncached.export(parcels),
                 cached.export(parcels)
+        );
+    }
+
+    /**
+     * Перевіряє сортування власних та успадкованих
+     * полів за їхніми Java-назвами.
+     */
+    @Test
+    void inheritedFieldsAreSortedByJavaFieldName() {
+
+        List<String> expected =
+                List.of("city", "trackingNumber");
+
+        assertEquals(
+                expected,
+                CsvFieldResolver.getFields(ExtendedParcel.class)
+                        .stream()
+                        .map(Field::getName)
+                        .toList()
+        );
+
+        assertEquals(
+                expected,
+                CsvFieldResolver
+                        .getFieldsWithoutCache(ExtendedParcel.class)
+                        .stream()
+                        .map(Field::getName)
+                        .toList()
         );
     }
 }

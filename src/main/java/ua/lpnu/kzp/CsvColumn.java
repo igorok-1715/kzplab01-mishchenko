@@ -12,7 +12,8 @@ import java.lang.annotation.Target;
 @Target(ElementType.FIELD)
 public @interface CsvColumn {
 
-    String name();
-
-    int order();
+    /**
+     * @return назва стовпця у CSV-файлі
+     */
+    String value();
 }
