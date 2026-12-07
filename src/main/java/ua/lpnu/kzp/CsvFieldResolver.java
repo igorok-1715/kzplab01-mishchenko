@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Пошук і кешування полів з анотацією @CsvColumn.
+ * Пошук і кешування полів з анотацією CsvColumn.
  * Підтримує успадковані поля.
  */
 public final class CsvFieldResolver {
@@ -20,7 +20,8 @@ public final class CsvFieldResolver {
     }
 
     /**
-     * Отримує поля з використанням кешу.
+     * @param type клас об'єкта
+     * @return анотовані поля з кешу
      */
     public static List<Field> getFields(Class<?> type) {
         return CACHE.computeIfAbsent(
@@ -28,7 +29,8 @@ public final class CsvFieldResolver {
     }
 
     /**
-     * Отримує поля без використання кешу.
+     * @param type клас об'єкта
+     * @return анотовані поля без використання кешу
      */
     public static List<Field> getFieldsWithoutCache(
             Class<?> type) {
@@ -42,7 +44,6 @@ public final class CsvFieldResolver {
             for (Field field : current.getDeclaredFields()) {
 
                 if (field.isAnnotationPresent(CsvColumn.class)) {
-
                     field.setAccessible(true);
                     fields.add(field);
                 }
@@ -51,9 +52,9 @@ public final class CsvFieldResolver {
             current = current.getSuperclass();
         }
 
-        fields.sort(Comparator.comparingInt(
-                field -> field.getAnnotation(
-                        CsvColumn.class).order()));
+        fields.sort(Comparator.comparing(Field::getName)
+                .thenComparing(field ->
+                        field.getDeclaringClass().getName()));
 
         return List.copyOf(fields);
     }

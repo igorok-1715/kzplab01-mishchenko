@@ -1,4 +1,3 @@
-
 package ua.lpnu.kzp;
 
 import java.io.IOException;
@@ -50,7 +49,7 @@ public final class CsvExporter<T> implements Exporter<T> {
     public String header() {
         return getFields().stream()
                 .map(field ->
-                        field.getAnnotation(CsvColumn.class).name())
+                        field.getAnnotation(CsvColumn.class).value())
                 .map(this::escape)
                 .collect(Collectors.joining(","));
     }

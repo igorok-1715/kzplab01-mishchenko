@@ -1,3 +1,4 @@
+
 package ua.lpnu.kzp;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +42,7 @@ class CsvExporterTest {
     @Test
     void headerContainsCorrectColumns() {
         assertEquals(
-                "Номер,Вага,Габарити,Місто,Статус",
+                "Місто,Габарити,Статус,Номер,Вага",
                 exporter.header()
         );
     }
@@ -49,7 +50,7 @@ class CsvExporterTest {
     @Test
     void rowContainsCorrectValues() {
         assertEquals(
-                "P001,2.5,20x15x10,Львів,IN_TRANSIT",
+                "Львів,20x15x10,IN_TRANSIT,P001,2.5",
                 exporter.row(parcel)
         );
     }
@@ -59,8 +60,8 @@ class CsvExporterTest {
         String result = exporter.export(List.of(parcel));
 
         assertEquals(
-                "Номер,Вага,Габарити,Місто,Статус\n"
-                + "P001,2.5,20x15x10,Львів,IN_TRANSIT",
+                "Місто,Габарити,Статус,Номер,Вага\n"
+                + "Львів,20x15x10,IN_TRANSIT,P001,2.5",
                 result
         );
     }
@@ -86,7 +87,7 @@ class CsvExporterTest {
     @Test
     void exportEmptyList() {
         assertEquals(
-                "Номер,Вага,Габарити,Місто,Статус\n",
+                "Місто,Габарити,Статус,Номер,Вага\n",
                 exporter.export(List.of())
         );
     }
@@ -102,8 +103,10 @@ class CsvExporterTest {
         String content = Files.readString(
                 file, StandardCharsets.UTF_8);
 
-        assertEquals(exporter.export(List.of(parcel)),
-                content);
+        assertEquals(
+                exporter.export(List.of(parcel)),
+                content
+        );
 
         assertTrue(content.contains("Львів"));
     }
@@ -121,7 +124,7 @@ class CsvExporterTest {
         );
 
         assertEquals(
-                "P001,2.5,20x15x10,\"Львів, Україна\",IN_TRANSIT",
+                "\"Львів, Україна\",20x15x10,IN_TRANSIT,P001,2.5",
                 exporter.row(record)
         );
     }
@@ -137,7 +140,7 @@ class CsvExporterTest {
         );
 
         assertEquals(
-                "P001,2.5,20x15x10,\"Місто \"\"Львів\"\"\",IN_TRANSIT",
+                "\"Місто \"\"Львів\"\"\",20x15x10,IN_TRANSIT,P001,2.5",
                 exporter.row(record)
         );
     }
@@ -153,7 +156,7 @@ class CsvExporterTest {
         );
 
         assertEquals(
-                "P001,2.5,20x15x10,\"Львів\nУкраїна\",IN_TRANSIT",
+                "\"Львів\nУкраїна\",20x15x10,IN_TRANSIT,P001,2.5",
                 exporter.row(record)
         );
     }
@@ -169,7 +172,7 @@ class CsvExporterTest {
         );
 
         assertEquals(
-                "P001,2.5,20x15x10,\"Львів\r\nУкраїна\",IN_TRANSIT",
+                "\"Львів\r\nУкраїна\",20x15x10,IN_TRANSIT,P001,2.5",
                 exporter.row(record)
         );
     }
@@ -185,7 +188,7 @@ class CsvExporterTest {
         );
 
         assertEquals(
-                "P001,2.5,20x15x10,\"Львів\rУкраїна\",IN_TRANSIT",
+                "\"Львів\rУкраїна\",20x15x10,IN_TRANSIT,P001,2.5",
                 exporter.row(record)
         );
     }
@@ -201,9 +204,8 @@ class CsvExporterTest {
         );
 
         assertEquals(
-                "P001,2.5,20x15x10,"
-                + "\"Львів,\nвідділення \"\"№1\"\"\r\nУкраїна\","
-                + "IN_TRANSIT",
+                "\"Львів,\nвідділення \"\"№1\"\"\r\nУкраїна\","
+                + "20x15x10,IN_TRANSIT,P001,2.5",
                 exporter.row(record)
         );
     }
@@ -214,10 +216,10 @@ class CsvExporterTest {
      */
     private record TestRecord(
 
-            @CsvColumn(name = "Назва", order = 1)
+            @CsvColumn("Назва")
             String name,
 
-            @CsvColumn(name = "Кількість", order = 2)
+            @CsvColumn("Кількість")
             int quantity
 
     ) {

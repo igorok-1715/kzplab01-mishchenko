@@ -2894,6 +2894,7 @@ lab01 4.0.1
 
 ---
 
+
 # Лабораторна робота №5
 
 ## 1. Тема, номер роботи та варіант
@@ -2908,125 +2909,140 @@ lab01 4.0.1
 
 **Java:** 21.
 
-**Версія:** `5.0.0`.
+**Версія:** `5.0.1`.
 
-**Робоча гілка:** `lab5-level3`.
+**Робоча гілка:** `lab5-fix`.
 
-Репозиторій:
+**Репозиторій:**
 
-```
 https://github.com/igorok-1715/kzplab01-mishchenko
-```
 
-Клас варіанта:
+**Клас варіанта:** `ParcelRecord`.
 
-```
-ParcelRecord
-```
+| Поле | Тип |
+|---|---|
+| trackingNumber | String |
+| weightKg | double |
+| dimensions | String |
+| city | String |
+| status | ParcelStatus |
 
-Поля:
+Ключ запису та ідентифікації посилки — `trackingNumber`.
 
-```
-trackingNumber -> String
-weightKg       -> double
-dimensions     -> String
-city           -> String
-status         -> ParcelStatus
-```
-
-Ключ round-trip:
-
-```
-trackingNumber
-```
+Версія 5.0.1 містить виправлення п'яти зауважень викладача, зафіксованих у GitHub Issue #62.
 
 ---
 
 ## 2. Мета роботи
 
-Мета роботи — завершити Java-застосунок наскрізного продукту: додати параметризоване сховище для типобезпечного зберігання даних, додати власний виняток із ланцюгом причин, описати CSV-стовпці анотацією та реалізувати універсальний експортер через Reflection API.
+Мета роботи — завершити Java-застосунок наскрізного продукту: створити параметризоване сховище для типобезпечного зберігання даних, реалізувати пошук за Predicate, додати власний виняток із ланцюгом причин, описати CSV-стовпці анотацією та реалізувати універсальний експортер через Reflection API.
 
-У результаті реалізовано повний цикл:
+Додатковою метою є забезпечення повного циклу файлового імпорту та експорту, перевірка інваріантів предметної моделі, автоматизоване тестування повторного імпорту експортованих даних і забезпечення кросплатформності застосунку.
 
-```
-об'єкти
-↓
-Repository<T>
-↓
-@CsvColumn
-↓
-CsvExporter
-↓
-UTF-8 CSV
-↓
+Реалізований цикл обробки даних:
+
+```text
+Вхідний CSV-файл
+        ↓
+ParcelCsvStorage.importFromFile()
+        ↓
 CsvParser
-↓
+        ↓
 ParcelRecord
-↓
-equals()
+        ↓
+Перевірка інваріантів
+        ↓
+Repository<T>
+        ↓
+Пошук за Predicate
+        ↓
+CsvExporter<T> / JsonExporter<T>
+        ↓
+Фізичні CSV та JSON файли
+        ↓
+Повторний імпорт CSV
+        ↓
+Перевірка рівності об'єктів
 ```
 
-Виконання додаткового завдання:
+У межах додаткового завдання реалізовано спільний контракт:
 
-```
+```text
 Exporter<T>
 ├── CsvExporter<T>
 └── JsonExporter<T>
 ```
 
-та кешування reflection-полів.
+Також реалізовано кешування reflection-полів, підтримку успадкованих анотованих полів та порівняння продуктивності CSV-експорту.
 
 ---
 
 ## 3. Стан до і після Lab 5
 
-До Lab 5 програма використовувала поліморфну модель:
+До виконання лабораторної роботи №5 програма використовувала поліморфну модель:
 
-```
+```text
 Parcel
 ├── RegularParcel
 └── ExpressParcel
 ```
 
-та виконувала Stream API-запити над:
+Обробка даних виконувалася за допомогою Stream API над колекцією:
 
-```
+```java
 List<Parcel>
 ```
 
-Після Lab 5 додано параметризоване сховище:
+Після виконання лабораторної роботи №5 створено параметризоване сховище:
 
-```
+```java
 Repository<T>
 ```
 
-Для персистентного CSV-представлення створено:
+Для персистентного представлення посилок створено:
 
-```
+```java
 ParcelRecord
 ```
 
-і:
+Для зберігання записів використовується:
 
-```
+```java
 Repository<ParcelRecord>
 ```
 
-Додано:
+### Основні програмні компоненти
 
-```
-Repository<T>
-DataStorageException
-CsvColumn
-ParcelRecord
-CsvExporter<T>
-CsvParser
-Exporter<T>
-JsonExporter<T>
-CsvFieldResolver
-ExportDemo
-CsvBenchmark
-```
+| Компонент | Призначення |
+|---|---|
+| Repository<T> | Типобезпечне зберігання та пошук об'єктів |
+| DataStorageException | Обробка помилок сховища, файлів та експорту |
+| CsvColumn | Метадані CSV-колонок |
+| ParcelRecord | Предметна модель посилки |
+| CsvExporter<T> | Універсальний CSV-експортер |
+| CsvParser | Розбір CSV-документа |
+| ParcelCsvStorage | Файловий CSV-імпорт та експорт |
+| Exporter<T> | Спільний контракт експортерів |
+| JsonExporter<T> | Універсальний JSON-експортер |
+| CsvFieldResolver | Пошук, сортування та кешування полів |
+| ExportDemo | Демонстрація експорту |
+| CsvBenchmark | Порівняння продуктивності |
+| Main | Головний сценарій програми |
+
+### Зміни у версії 5.0.1
+
+У попередній версії 5.0.0 було реалізовано основну функціональність лабораторної роботи та додаткові завдання.
+
+Після отримання зауважень викладача виконано:
+
+- реалізацію пошуку у Repository за Predicate;
+- інтеграцію файлового CSV-імпорту та експорту у Main;
+- додавання тестів повторного імпорту фізичних CSV-файлів;
+- виправлення контракту анотації @CsvColumn;
+- сортування анотованих полів за назвою Java-поля;
+- перевірку інваріантів у канонічному конструкторі ParcelRecord;
+- розширення інтеграційного тестування;
+- оновлення версії проєкту до 5.0.1.
 
 ---
 
@@ -3034,95 +3050,142 @@ CsvBenchmark
 
 Створено параметризований клас:
 
-```
+```java
 Repository<T>
 ```
 
-Параметр:
+Параметр типу `T` визначає тип об'єктів, які може зберігати конкретний екземпляр сховища.
 
-```
-T
-```
+Приклад:
 
-визначає тип об'єктів, які може зберігати конкретний repository.
-
-Наприклад:
-
-```
-Repository<ParcelRecord>
+```java
+Repository<ParcelRecord> repository =
+        new Repository<>(ParcelRecord::trackingNumber);
 ```
 
-приймає об'єкти `ParcelRecord`.
+Сховище використовує ключ для ідентифікації записів.
+
+Для отримання ключа використовується функціональний інтерфейс:
+
+```java
+Function<T, String>
+```
+
+Для внутрішнього зберігання записів використовується:
+
+```java
+LinkedHashMap<String, T>
+```
+
+Це дозволяє виконувати пошук за ключем та зберігати порядок додавання записів.
 
 Raw types не використовуються.
 
-Основні методи:
+### 4.1. Основні методи
+
+| Метод | Призначення |
+|---|---|
+| save(T item) | Збереження нового запису |
+| findById(String id) | Пошук запису за ключем |
+| findAll() | Отримання всіх записів |
+| find(Predicate<? super T> predicate) | Пошук за умовою |
+| deleteById(String id) | Видалення запису за ключем |
+| size() | Отримання кількості записів |
+| clear() | Очищення сховища |
+
+### 4.2. Збереження записів
+
+Метод `save()` додає об'єкт до сховища.
+
+Перед збереженням перевіряється:
+
+- наявність об'єкта;
+- коректність ключа;
+- відсутність порожнього ключа;
+- відсутність запису з таким самим ключем.
+
+У разі порушення правил генерується `DataStorageException`.
+
+### 4.3. Отримання записів
+
+Метод `findAll()` повертає знімок збережених записів.
+
+Це дозволяє захистити внутрішню структуру сховища від неконтрольованих зовнішніх змін.
+
+### 4.4. Пошук за Predicate
+
+У версії 5.0.1 реалізовано метод:
 
 ```java
-void add(T item)
+public List<T> find(Predicate<? super T> predicate) {
 
-List<T> all()
+    if (predicate == null) {
+        throw new DataStorageException(
+                "Predicate не може бути null");
+    }
 
-List<T> find(Predicate<? super T> condition)
+    return storage.values()
+            .stream()
+            .filter(predicate)
+            .toList();
+}
 ```
 
-### add()
+Функціональний інтерфейс `Predicate` визначає умову, якій повинен відповідати запис.
 
-Додає запис до типобезпечного сховища.
-
-### all()
-
-Повертає колекцію збережених записів.
-
-Незмінний знімок колекції дозволяє захистити внутрішній список repository від зовнішніх змін.
-
-### find()
-
-Пошук виконується за:
-
-```
-Predicate<? super T>
-```
+Конструкція `? super T` дозволяє передавати Predicate для типу T або його супертипу.
 
 Приклад пошуку посилок, вага яких перевищує 5 кг:
 
 ```java
 repository.find(
-        record -> record.weightKg() > 5.0
+        parcel -> parcel.weightKg() > 5.0
 );
 ```
 
 Приклад пошуку посилок, які перебувають у дорозі:
 
 ```java
-repository.find(
-        record -> record.status() == ParcelStatus.IN_TRANSIT
+List<ParcelRecord> inTransit = repository.find(
+        parcel -> parcel.status()
+                == ParcelStatus.IN_TRANSIT
 );
 ```
 
-`? super T` дозволяє передати predicate для типу `T` або його супертипу.
+Пошук інтегровано безпосередньо у головний сценарій програми.
+
+Фактичний результат контрольного запуску:
+
+```text
+2. Пошук за Predicate
+Посилок у дорозі: 2
+P001 — Львів
+P003 — Одеса
+```
+
+Для перевірки методу додано тести:
+
+- пошук записів, які відповідають умові;
+- пошук за умовою без збігів;
+- обробка null Predicate.
+
+Таким чином усунено перше зауваження викладача.
 
 ---
 
 ## 5. Модель даних ParcelRecord
 
-Клас:
+Предметна модель реалізована за допомогою Java record.
 
-```
-ParcelRecord
-```
-
-містить:
-
-| **Поле** | **Тип** | **Призначення** |
+| Поле | Тип | Призначення |
 |---|---|---|
-| `trackingNumber` | `String` | номер посилки |
-| `weightKg` | `double` | вага посилки |
-| `dimensions` | `String` | габарити посилки |
-| `city` | `String` | місто доставлення |
-| `status` | `ParcelStatus` | статус доставлення |
+| trackingNumber | String | Унікальний номер посилки |
+| weightKg | double | Вага посилки |
+| dimensions | String | Габарити посилки |
+| city | String | Місто доставлення |
+| status | ParcelStatus | Статус доставлення |
 
-Для представлення статусу доставлення використовується:
+Для представлення статусу використовується перелічуваний тип:
 
 ```java
 public enum ParcelStatus {
@@ -3134,179 +3197,299 @@ public enum ParcelStatus {
 }
 ```
 
-Основні правила валідації під час імпорту:
+### 5.1. Інваріанти предметної моделі
 
-- `trackingNumber` не може бути null;
-- `trackingNumber` не може бути blank;
-- `dimensions` не може бути порожнім;
-- `city` не може бути порожнім;
-- CSV-поля не можуть містити null;
-- `weightKg > 0`;
-- `weightKg` має бути скінченним;
-- `status` повинен відповідати одному зі значень `ParcelStatus`.
+Інваріант — умова, яка повинна виконуватися для кожного коректно створеного об'єкта.
 
-Для перевірки чисел використовується:
+Для ParcelRecord визначено такі інваріанти:
+
+| Поле | Інваріант |
+|---|---|
+| trackingNumber | Не null та не blank |
+| weightKg | Додатне скінченне число |
+| dimensions | Не null та не blank |
+| city | Не null та не blank |
+| status | Не null |
+
+У версії 5.0.1 перевірку інваріантів перенесено безпосередньо у компактний канонічний конструктор record.
 
 ```java
-Double.isFinite(weightKg)
+public ParcelRecord {
+
+    if (trackingNumber == null
+            || trackingNumber.isBlank()) {
+
+        throw new IllegalArgumentException(
+                "Номер посилки не може бути порожнім");
+    }
+
+    if (!Double.isFinite(weightKg)
+            || weightKg <= 0) {
+
+        throw new IllegalArgumentException(
+                "Вага повинна бути додатним скінченним числом");
+    }
+
+    if (dimensions == null
+            || dimensions.isBlank()) {
+
+        throw new IllegalArgumentException(
+                "Габарити не можуть бути порожніми");
+    }
+
+    if (city == null || city.isBlank()) {
+
+        throw new IllegalArgumentException(
+                "Місто не може бути порожнім");
+    }
+
+    if (status == null) {
+
+        throw new IllegalArgumentException(
+                "Статус не може бути null");
+    }
+}
 ```
 
-Тому відхиляються:
+Метод `Double.isFinite()` дозволяє відхиляти:
 
+- NaN;
+- Infinity;
+- -Infinity.
+
+Додатково відхиляється нульова та від'ємна вага.
+
+Перевірка виконується під час кожного створення ParcelRecord незалежно від джерела даних.
+
+Наприклад, спроба створити запис:
+
+```java
+new ParcelRecord(
+        "P001",
+        -2.5,
+        "20x15x10",
+        "Львів",
+        ParcelStatus.IN_TRANSIT
+);
 ```
-NaN
-Infinity
--Infinity
+
+призводить до генерації `IllegalArgumentException`.
+
+Некоректний об'єкт не створюється.
+
+### 5.2. Відновлення об'єктів із CSV
+
+Для відновлення записів реалізовано:
+
+```java
+ParcelRecord.fromCsv(String)
 ```
+
+та:
+
+```java
+ParcelRecord.fromCsvFields(List<String>)
+```
+
+Метод fromCsv() передає рядок до CSV-парсера:
+
+```java
+public static ParcelRecord fromCsv(String line) {
+
+    return fromCsvFields(
+            CsvParser.parseLine(line)
+    );
+}
+```
+
+Метод fromCsvFields() перевіряє кількість полів, відсутність null та виконує перетворення рядкових значень у відповідні типи.
+
+Порядок полів відповідає актуальному CSV-заголовку:
+
+```java
+String city = fields.get(0);
+
+String dimensions = fields.get(1);
+
+ParcelStatus status =
+        ParcelStatus.valueOf(fields.get(2));
+
+String trackingNumber = fields.get(3);
+
+double weightKg =
+        Double.parseDouble(fields.get(4));
+```
+
+Після цього викликається канонічний конструктор:
+
+```java
+return new ParcelRecord(
+        trackingNumber,
+        weightKg,
+        dimensions,
+        city,
+        status
+);
+```
+
+Якщо значення порушують інваріанти, початковий виняток передається через cause у DataStorageException.
+
+### 5.3. Рівність об'єктів
 
 Методи:
 
-```
+```java
 equals()
 hashCode()
 ```
 
 автоматично надаються механізмом Java record.
 
-Рівність враховує всі п'ять компонентів:
+Рівність враховує всі п'ять компонентів ParcelRecord.
 
-```
-trackingNumber
-weightKg
-dimensions
-city
-status
-```
+Це дозволяє перевіряти не лише відповідність ключів, а й повну рівність початкових та відновлених даних.
 
-Для імпорту реалізовано:
+Для канонічного конструктора додано окремі автоматизовані тести.
 
-```java
-ParcelRecord.fromCsv(String)
-
-ParcelRecord.fromCsvFields(List<String>)
-```
-
-Метод `fromCsv()` використовує CSV-парсер:
-
-```java
-public static ParcelRecord fromCsv(String line) {
-    return fromCsvFields(CsvParser.parseLine(line));
-}
-```
+Таким чином усунено п'яте зауваження викладача.
 
 ---
 
 ## 6. @CsvColumn
 
-Створено власну анотацію:
+Створено власну runtime-анотацію:
 
 ```java
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)
 public @interface CsvColumn {
 
-    String name();
-
-    int order();
+    String value();
 }
 ```
 
-`RetentionPolicy.RUNTIME` означає, що annotation доступна під час виконання програми.
+RetentionPolicy.RUNTIME забезпечує доступність анотації під час виконання програми.
 
-`ElementType.FIELD` дозволяє застосовувати її до полів.
+ElementType.FIELD дозволяє застосовувати анотацію до полів класу.
 
-Анотація містить:
-
-```
-name  -> назва CSV-колонки
-order -> порядковий номер колонки
-```
-
-Поля моделі:
+Метод:
 
 ```java
-@CsvColumn(name = "Номер", order = 1)
-String trackingNumber,
-
-@CsvColumn(name = "Вага", order = 2)
-double weightKg,
-
-@CsvColumn(name = "Габарити", order = 3)
-String dimensions,
-
-@CsvColumn(name = "Місто", order = 4)
-String city,
-
-@CsvColumn(name = "Статус", order = 5)
-ParcelStatus status
+String value();
 ```
 
-Exporter не містить hardcoded назв CSV-стовпців.
+визначає назву колонки під час експорту.
 
-Назви беруться лише з:
+### 6.1. Використання анотації
 
+```java
+public record ParcelRecord(
+
+        @CsvColumn("Номер")
+        String trackingNumber,
+
+        @CsvColumn("Вага")
+        double weightKg,
+
+        @CsvColumn("Габарити")
+        String dimensions,
+
+        @CsvColumn("Місто")
+        String city,
+
+        @CsvColumn("Статус")
+        ParcelStatus status
+) {
+    // Канонічний конструктор та методи імпорту
+}
 ```
-@CsvColumn
+
+Назви колонок отримуються через:
+
+```java
+field.getAnnotation(CsvColumn.class).value()
 ```
 
-Поля сортуються за параметром `order`:
+У версії 5.0.1 вилучено попередні параметри `name()` та `order()`.
 
-```
-1. trackingNumber
-2. weightKg
-3. dimensions
-4. city
-5. status
+### 6.2. Детерміноване сортування
+
+Відповідно до методичних вимог поля сортуються за назвою Java-поля, а не за назвою CSV-колонки.
+
+Для цього використовується:
+
+```java
+Comparator.comparing(Field::getName)
 ```
 
-Тому фактичний порядок CSV:
+Сортування реалізовано у класі CsvFieldResolver.
+
+Фактичний порядок:
+
+| Позиція | Java-поле | CSV-колонка |
+|---:|---|---|
+| 1 | city | Місто |
+| 2 | dimensions | Габарити |
+| 3 | status | Статус |
+| 4 | trackingNumber | Номер |
+| 5 | weightKg | Вага |
+
+Фактичний CSV-заголовок:
 
 ```csv
-Номер,Вага,Габарити,Місто,Статус
+Місто,Габарити,Статус,Номер,Вага
 ```
+
+Однаковий механізм визначення та сортування полів використовується у CSV та JSON експортерах.
+
+Детермінований порядок забезпечує однакову структуру експортованих даних незалежно від порядку, у якому Reflection API повертає поля.
+
+Для перевірки контракту оновлено CsvColumnTest, CsvExporterTest та CsvFieldResolverTest.
+
+Таким чином усунено четверте зауваження викладача.
 
 ---
 
 ## 7. Рефлексивний експортер
 
-Основний CSV exporter:
+Основний універсальний CSV-експортер:
 
-```
+```java
 CsvExporter<T>
 ```
 
-працює з довільним класом, поля якого позначені:
+працює з довільним класом, поля якого позначено анотацією @CsvColumn.
 
-```
-@CsvColumn
-```
+Тип класу передається через:
 
-Тип класу передається окремо:
-
-```
+```java
 Class<T>
 ```
 
-Це потрібно також для порожнього списку, оскільки exporter має сформувати header навіть тоді, коли першого об'єкта немає.
+Це дозволяє сформувати заголовок навіть для порожньої колекції.
 
-Приклад створення експортера:
+Приклад створення:
 
 ```java
 CsvExporter<ParcelRecord> exporter =
         new CsvExporter<>(ParcelRecord.class);
 ```
 
+### 7.1. Використання Reflection API
+
 Reflection API використовується для:
 
-1. отримання declared fields;
-2. пошуку `@CsvColumn`;
-3. сортування полів за параметром `order`;
-4. налаштування reflection-доступу до полів;
-5. читання значень;
-6. формування header;
-7. формування рядків CSV.
+1. Отримання полів класу.
+2. Проходження ієрархії суперкласів.
+3. Пошуку полів з @CsvColumn.
+4. Сортування за назвою Java-поля.
+5. Налаштування доступу до полів.
+6. Отримання назв колонок через value().
+7. Читання значень полів.
+8. Формування заголовка CSV.
+9. Формування CSV-записів.
 
-Основні методи:
+### 7.2. Основні методи
 
 ```java
 String header()
@@ -3318,19 +3501,37 @@ String export(List<T> items)
 void exportToFile(List<T> items, Path path)
 ```
 
-Exporter не містить:
+Експортер не містить перевірок конкретного типу ParcelRecord:
 
 ```java
 if (type == ParcelRecord.class)
 ```
 
-або перевірок конкретних підтипів.
+Тому реалізація не залежить від предметної області доставлення посилок.
 
-Таким чином реалізація експортера не залежить від предметної області доставлення посилок.
+Для роботи з іншою моделлю достатньо позначити її поля анотацією @CsvColumn та передати відповідний Class<T>.
+
+### 7.3. Спільний контракт
+
+CSV та JSON експортери реалізують спільний параметризований інтерфейс:
+
+```java
+Exporter<T>
+```
+
+Це дозволяє використовувати різні формати експорту без зміни предметної моделі.
 
 ---
 
 ## 8. Формат CSV
+
+Для роботи з фізичними файлами використовуються:
+
+```java
+Path
+Files
+StandardCharsets.UTF_8
+```
 
 Запис виконується через:
 
@@ -3342,7 +3543,7 @@ Files.writeString(
 );
 ```
 
-Читання:
+Читання виконується через:
 
 ```java
 Files.readString(
@@ -3351,56 +3552,47 @@ Files.readString(
 );
 ```
 
-Таким чином UTF-8 задається явно і під час запису, і під час читання.
+Таким чином кодування UTF-8 задається явно під час читання та запису.
 
-### Приклад створеного CSV
+### 8.1. Приклад CSV
 
 ```csv
-Номер,Вага,Габарити,Місто,Статус
-P001,2.5,20x15x10,Львів,IN_TRANSIT
-P002,10.0,50x40x30,Київ,DELIVERED
-P003,0.8,15x10x5,Одеса,IN_TRANSIT
+Місто,Габарити,Статус,Номер,Вага
+Львів,20x15x10,IN_TRANSIT,P001,2.5
+Київ,50x40x30,DELIVERED,P002,10.0
+Одеса,15x10x5,IN_TRANSIT,P003,0.8
 ```
 
-Exporter підтримує escaping:
+### 8.2. Екранування спеціальних символів
+
+CSV-експортер підтримує:
 
 - коми;
-- подвійної лапки;
-- `\n`;
-- `\r`;
-- multiline fields.
+- подвійні лапки;
+- LF;
+- CRLF;
+- CR;
+- багаторядкові поля.
 
-Значення:
+Наприклад, значення:
 
-```
+```text
 Львів, відділення "№1"
 Україна
 ```
 
-записується у quoted field.
-
-Результат:
+після експорту набуває вигляду:
 
 ```csv
-P002,10.0,50x40x30,"Львів, відділення ""№1""
-Україна",DELIVERED
+"Львів, відділення ""№1""
+Україна",50x40x30,DELIVERED,P002,10.0
 ```
 
-Подвійна лапка перетворюється:
+Поле зі спеціальними символами береться у подвійні лапки.
 
-```
-"
-```
+Подвійні лапки всередині поля подвоюються.
 
-на:
-
-```
-""
-```
-
-усередині quoted CSV field.
-
-Для екранування використовується метод:
+Принцип реалізації:
 
 ```java
 private String escape(String value) {
@@ -3410,121 +3602,299 @@ private String escape(String value) {
             || value.contains("\n")
             || value.contains("\r")) {
 
-        return "\"" + value.replace("\"", "\"\"") + "\"";
+        return "\"" +
+                value.replace("\"", "\"\"") +
+                "\"";
     }
 
     return value;
 }
 ```
 
+Такий механізм дозволяє зберігати початкові текстові значення без втрати інформації.
+
+### 8.3. Фізичні та логічні рядки
+
+Якщо CSV містить заголовок і три звичайні записи, він має чотири фізичні рядки.
+
+Якщо одне поле містить перенос рядка, кількість фізичних рядків збільшується.
+
+При цьому кількість логічних записів залишається незмінною.
+
+CsvParser враховує стан quoted field, тому перенос рядка всередині лапок не сприймається як завершення запису.
+
 ---
 
-## 9. Імпорт і round-trip
+## 9. Файловий імпорт, інтеграція у Main та round-trip
 
-Для читання створено:
+### 9.1. CsvParser
 
-```
+Для розбору CSV-документа використовується клас:
+
+```java
 CsvParser
 ```
 
-Parser читає весь документ, тому перенос рядка всередині quoted field не сприймається як новий логічний запис.
+Парсер підтримує:
 
-Підтримуються:
-
-- simple fields;
+- звичайні поля;
 - quoted fields;
-- comma inside quotes;
-- escaped quotes;
-- multiline fields;
-- `LF`;
-- `CRLF`.
+- коми всередині лапок;
+- екрановані подвійні лапки;
+- багаторядкові поля;
+- LF;
+- CRLF.
 
-Простий:
+Звичайний метод:
 
 ```java
 split(",")
 ```
 
-не використовується.
+не використовується, оскільки він не враховує правила екранування CSV.
 
-### Алгоритм round-trip
+Парсер обробляє текст усього документа, а не лише окремі фізичні рядки.
 
+### 9.2. ParcelCsvStorage
+
+Для інтеграції CSV-парсера з фізичними файлами у версії 5.0.1 створено окремий клас:
+
+```java
+ParcelCsvStorage
 ```
+
+Основні методи:
+
+```java
+importFromFile(Path path)
+```
+
+```java
+exportToFile(List<ParcelRecord> parcels, Path path)
+```
+
+Метод importFromFile() читає фізичний CSV-файл:
+
+```java
+String content = Files.readString(
+        path,
+        StandardCharsets.UTF_8
+);
+```
+
+Отриманий вміст передається до парсера:
+
+```java
+List<List<String>> records =
+        CsvParser.parse(content);
+```
+
+Далі виконується:
+
+1. Перевірка наявності CSV-заголовка.
+2. Перевірка відповідності заголовка актуальній структурі моделі.
+3. Отримання логічних записів.
+4. Перетворення CSV-полів у ParcelRecord.
+5. Перевірка інваріантів через канонічний конструктор.
+6. Формування списку відновлених об'єктів.
+
+Для запису використовується універсальний CsvExporter.
+
+Таким чином CsvParser відповідає за синтаксичний розбір CSV, а ParcelCsvStorage — за файлові операції та відновлення предметних об'єктів.
+
+Це забезпечує розділення відповідальності між компонентами.
+
+### 9.3. Інтеграція у головний сценарій
+
+Файловий CSV-імпорт та експорт інтегровано безпосередньо у клас Main.
+
+При запуску без аргументів використовується вхідний файл:
+
+```text
+data/parcels.csv
+```
+
+Послідовність виконання:
+
+1. Читання фізичного CSV-файла.
+2. Відновлення об'єктів ParcelRecord.
+3. Завантаження записів у Repository.
+4. Пошук посилок за Predicate.
+5. Експорт записів у CSV.
+6. Експорт записів у JSON.
+7. Повторне читання експортованого CSV.
+8. Порівняння початкових та відновлених записів.
+
+Фрагмент головного сценарію:
+
+```java
+ParcelCsvStorage storage =
+        new ParcelCsvStorage();
+
+Repository<ParcelRecord> repository =
+        new Repository<>(ParcelRecord::trackingNumber);
+
+List<ParcelRecord> imported =
+        storage.importFromFile(input);
+
+imported.forEach(repository::save);
+
+List<ParcelRecord> parcels =
+        repository.findAll();
+
+storage.exportToFile(parcels, csvPath);
+
+Exporter<ParcelRecord> jsonExporter =
+        new JsonExporter<>(ParcelRecord.class);
+
+jsonExporter.exportToFile(parcels, jsonPath);
+
+List<ParcelRecord> restored =
+        storage.importFromFile(csvPath);
+```
+
+Після повторного імпорту виконується перевірка:
+
+```java
+if (!parcels.equals(restored)) {
+
+    throw new DataStorageException(
+            "Round-trip: дані не збігаються"
+    );
+}
+```
+
+Отже, новий CSV-імпорт та експорт є частиною головного сценарію застосунку, а не лише окремої демонстраційної програми.
+
+Таким чином усунено друге зауваження викладача.
+
+### 9.4. Аргументи командного рядка
+
+| Аргумент | Призначення |
+|---|---|
+| --help | Виведення довідки |
+| --version | Виведення версії |
+| --input | Вхідний файл попереднього сценарію |
+| --output | Вихідний текстовий звіт |
+| --csv-input | Вхідний CSV-файл Lab 5 |
+| --export-dir | Каталог експорту CSV та JSON |
+
+Попередня функціональність лабораторних робіт №1–4 збережена та доступна через відповідні аргументи.
+
+### 9.5. Файловий round-trip
+
+Round-trip — повний цикл перетворення об'єктів у зовнішнє представлення та їх подальшого відновлення.
+
+У версії 5.0.1 реалізовано саме файловий round-trip:
+
+```text
 List<ParcelRecord>
-↓
-CsvExporter<T>
-↓
-UTF-8 CSV
-↓
+        ↓
+CsvExporter
+        ↓
+Запис фізичного CSV-файла
+        ↓
+Читання фізичного CSV-файла
+        ↓
 CsvParser
-↓
+        ↓
 ParcelRecord.fromCsvFields()
-↓
+        ↓
 List<ParcelRecord>
-↓
+        ↓
 List.equals()
 ```
 
-Для перевірки використовуються три записи:
+На відміну від попередньої реалізації, перевірка виконується не лише над CSV-рядком у пам'яті, а й через реальний запис та повторне читання файла.
 
-| Номер | Вага | Габарити | Місто | Статус |
-|---|---:|---|---|---|
-| P001 | 2.5 | 20x15x10 | Львів | IN_TRANSIT |
-| P002 | 10.0 | 50x40x30 | Київ | DELIVERED |
-| P003 | 0.8 | 15x10x5 | Одеса | IN_TRANSIT |
+### 9.6. Автоматизоване тестування файлового round-trip
 
-Відновлення списку:
+Створено окремий тестовий клас:
 
 ```java
-String csv = exporter.export(original);
-
-List<ParcelRecord> restored = CsvParser.parse(csv)
-        .stream()
-        .skip(1)
-        .map(ParcelRecord::fromCsvFields)
-        .toList();
+ParcelCsvStorageTest
 ```
 
-Перевірка:
+Також розширено інтеграційні тести MainTest.
+
+Для тестування використовуються тимчасові каталоги JUnit:
 
 ```java
+@TempDir Path dir
+```
+
+Принцип перевірки:
+
+```java
+Path csv = dir.resolve("parcels.csv");
+
+ParcelCsvStorage storage =
+        new ParcelCsvStorage();
+
+storage.exportToFile(original, csv);
+
+List<ParcelRecord> restored =
+        storage.importFromFile(csv);
+
 assertEquals(original, restored);
 ```
 
-Результат:
+Перевіряється рівність усіх компонентів об'єктів та порядок записів.
 
+Додатково перевіряється:
+
+- коректність фізичного файла;
+- збереження українських символів;
+- збереження спеціальних символів;
+- відновлення багаторядкових полів;
+- обробка некоректного заголовка;
+- обробка відсутнього файла;
+- збереження першопричини файлових помилок.
+
+Інтеграційний тест головної програми перевіряє створення CSV та JSON файлів, повторний імпорт CSV та рівність початкових і відновлених записів.
+
+Таким чином усунено третє зауваження викладача.
+
+### 9.7. Фактичний результат контрольного запуску
+
+```text
+ЛАБОРАТОРНА РОБОТА №5
+Варіант №15 — Доставлення посилок
+
+1. Імпорт CSV
+Вхідний файл: data\parcels.csv
+Імпортовано посилок: 5
+
+2. Пошук за Predicate
+Посилок у дорозі: 2
+P001 — Львів
+P003 — Одеса
+
+3. Експорт CSV
+CSV-файл: target\exports\parcels.csv
+
+4. Експорт JSON
+JSON-файл: target\exports\parcels.json
+
+5. Повторний імпорт CSV
+Відновлено посилок: 5
+
+6. Перевірка Round-trip
+Round-trip: SUCCESS
+Початкові та відновлені дані збігаються.
+
+Обробку успішно завершено.
 ```
-початкових об'єктів: 3
-відновлених об'єктів: 3
-round-trip: успішно
-```
 
-Ключ:
-
-```
-trackingNumber
-```
-
-Окремо перевірено запис, який містить одночасно кому, подвійні лапки та перенос рядка.
-
-Наприклад:
-
-```
-trackingNumber = P002
-
-city = Львів, відділення "№1"
-       Україна
-```
-
-Після експорту та імпорту всі компоненти об'єкта зберігаються без зміни.
+Контрольний запуск підтвердив працездатність файлового імпорту, пошуку за Predicate, експорту та повторного імпорту.
 
 ---
 
-## 10. Помилки
+## 10. Обробка помилок
 
-Для помилок зберігання, CSV і reflection створено:
+Для помилок сховища, CSV, файлових операцій та Reflection API використовується власний виняток:
 
-```
+```java
 DataStorageException
 ```
 
@@ -3532,200 +3902,240 @@ DataStorageException
 
 ```java
 DataStorageException(String message)
+```
 
+```java
 DataStorageException(
         String message,
         Throwable cause
 )
 ```
 
-Початкова технічна помилка зберігається через:
+Початкова технічна причина зберігається через cause.
+
+Для її отримання використовується:
 
 ```java
-getCause()
+exception.getCause()
 ```
 
-| **Рівень** | **Приклад** | **Результат** | **Cause** |
+### 10.1. Таблиця обробки помилок
+
+| Рівень | Помилка | Результат | Cause |
 |---|---|---|---|
-| Формат | не 5 CSV-полів | `DataStorageException` | — |
-| Значення | неправильне число | `DataStorageException` | `NumberFormatException` |
-| Значення | від'ємна вага | `DataStorageException` | `IllegalArgumentException` |
-| Значення | нульова вага | `DataStorageException` | `IllegalArgumentException` |
-| Значення | NaN / Infinity | `DataStorageException` | `IllegalArgumentException` |
-| Значення | некоректний статус | `DataStorageException` | `IllegalArgumentException` |
-| Значення | порожній номер посилки | `DataStorageException` | `IllegalArgumentException` |
-| Значення | порожні габарити | `DataStorageException` | `IllegalArgumentException` |
-| Значення | порожнє місто | `DataStorageException` | `IllegalArgumentException` |
-| Значення | null у CSV-полях | `DataStorageException` | `IllegalArgumentException` |
-| Формат | null замість списку полів | `DataStorageException` | — |
-| CSV | незакриті лапки | `DataStorageException` | — |
-| CSV | некоректна структура | `DataStorageException` | — |
-| Файл | запис CSV неможливий | `DataStorageException` | `IOException` |
-| Файл | запис JSON неможливий | `DataStorageException` | `IOException` |
-| Reflection | помилка читання поля | `DataStorageException` | `IllegalAccessException` |
+| Repository | Некоректний ключ | DataStorageException | — |
+| Repository | Дублювання ключа | DataStorageException | — |
+| Repository | Null Predicate | DataStorageException | — |
+| Модель | Некоректний номер посилки | IllegalArgumentException | — |
+| Модель | Нульова або від'ємна вага | IllegalArgumentException | — |
+| Модель | NaN або Infinity | IllegalArgumentException | — |
+| Модель | Порожні габарити | IllegalArgumentException | — |
+| Модель | Порожнє місто | IllegalArgumentException | — |
+| Модель | Null status | IllegalArgumentException | — |
+| CSV | Некоректна кількість полів | DataStorageException | — |
+| CSV | Некоректне число | DataStorageException | NumberFormatException |
+| CSV | Некоректний статус | DataStorageException | IllegalArgumentException |
+| CSV | Порушення інваріантів | DataStorageException | IllegalArgumentException |
+| CSV | Null у полях | DataStorageException | IllegalArgumentException |
+| CSV | Незакриті лапки | DataStorageException | — |
+| CSV | Некоректний заголовок | DataStorageException | — |
+| CSV | Порожній документ | DataStorageException | — |
+| Файл | Відсутній CSV-файл | DataStorageException | IOException |
+| Файл | Помилка читання CSV | DataStorageException | IOException |
+| Файл | Помилка запису CSV | DataStorageException | IOException |
+| Файл | Помилка запису JSON | DataStorageException | IOException |
+| Reflection | Помилка читання поля | DataStorageException | IllegalAccessException |
 
-Таблиця описує передбачену програмою обробку помилок.
+### 10.2. Збереження першопричини
 
-Під час відновлення посилки з CSV використовується:
+Під час відновлення ParcelRecord із CSV використовується:
 
 ```java
 catch (IllegalArgumentException e) {
 
     throw new DataStorageException(
-            "Помилка відновлення посилки з CSV", e);
+            "Помилка відновлення посилки з CSV",
+            e
+    );
 }
 ```
 
-Файлове повідомлення містить також шлях:
+Під час файлових операцій використовується аналогічний принцип збереження IOException.
+
+Приклад:
 
 ```java
 throw new DataStorageException(
-        "Помилка запису CSV-файла: " + path, e);
+        "Помилка запису CSV-файла: " + path,
+        e
+);
 ```
 
-або:
+Це дозволяє зберегти технічну причину та додати зрозумілий контекст операції.
 
-```java
-throw new DataStorageException(
-        "Помилка запису JSON-файла: " + path, e);
-```
-
-Помилки не поглинаються порожнім `catch`.
+Помилки не поглинаються порожнім catch.
 
 ---
 
 ## 11. Тестування
 
-До Lab 5:
+Для автоматизованого тестування використовується JUnit 5.
 
-```
-101 тест
-```
+### 11.1. Динаміка кількості тестів
 
-Після виконання рівня 1:
-
-```
-118 тестів
-```
-
-Після виконання рівня 2:
-
-```
-156 тестів
-```
-
-Після реалізації програмної частини рівня 3:
-
-```
-164 тести
-```
-
-Після виконання завдання із зірочкою:
-
-```
-Tests run: 170, Failures: 0, Errors: 0, Skipped: 0
-BUILD SUCCESS
-```
-
-Динаміка кількості тестів:
-
-| **Етап** | **Кількість тестів** | **Нових тестів** |
+| Етап | Кількість тестів | Нових тестів |
 |---|---:|---:|
 | До Lab 5 | 101 | — |
 | Рівень 1 | 118 | 17 |
 | Рівень 2 | 156 | 38 |
-| Рівень 3 | 164 | 8 |
-| Завдання із зірочкою | 170 | 6 |
-| Разом | 170 | 69 |
+| Програмна частина рівня 3 | 164 | 8 |
+| Додаткове завдання | 170 | 6 |
+| Виправлення зауважень викладача | 200 | 30 |
+| Разом | 200 | 99 |
+
+У версії 5.0.1 додано 30 нових автоматизованих тестів порівняно з версією 5.0.0.
+
+Загалом у межах лабораторної роботи №5 кількість тестів збільшено зі 101 до 200.
+
+### 11.2. Основні тестові класи
+
+| Тестовий клас | Призначення |
+|---|---|
+| RepositoryTest | Перевірка сховища та Predicate |
+| CsvColumnTest | Перевірка контракту анотації |
+| CsvExporterTest | Перевірка CSV-експорту та escaping |
+| CsvFieldResolverTest | Перевірка сортування, кешування та успадкування |
+| ParcelRecordTest | Перевірка інваріантів та CSV-відновлення |
+| ParcelCsvStorageTest | Перевірка фізичних CSV-файлів |
+| JsonExporterTest | Перевірка JSON-експорту |
+| MainTest | Інтеграційне тестування головної програми |
+
+### 11.3. Перевірка Repository
 
 Перевірено:
 
-- generic `Repository<T>`;
-- `add()`;
-- `all()`;
-- `find(Predicate<? super T>)`;
-- `DataStorageException`;
-- конструктор із cause;
-- `@CsvColumn`;
-- runtime reflection;
-- назви колонок;
-- детермінований порядок;
-- empty records;
-- CSV header;
-- CSV values;
-- comma escaping;
-- quote escaping;
-- multiline escaping;
-- simple CSV parsing;
-- quoted comma;
-- escaped quote;
-- multiline parsing;
-- `LF`;
-- `CRLF`;
-- empty CSV;
-- unclosed quotes;
-- wrong field count;
-- bad number;
-- bad status;
-- negative weight;
-- zero weight;
-- empty tracking number;
-- empty city;
-- null fields;
-- file write error;
-- `getCause()`;
-- `fromCsv(String)`;
-- `fromCsvFields(List<String>)`;
-- `NaN`;
-- `Infinity`;
-- `-Infinity`;
-- round-trip;
-- JSON exporter;
-- спільний `Exporter<T>`;
-- reflection cache;
-- підтримку успадкованих полів;
-- усі попередні тести Lab 1–4.
+- збереження записів;
+- пошук за ключем;
+- отримання всіх записів;
+- видалення записів;
+- очищення сховища;
+- пошук за Predicate;
+- відсутність збігів;
+- обробку null Predicate;
+- обробку некоректних ключів;
+- обробку дублювання ключів.
 
-Окремо виконано performance comparison повного CSV-експорту.
+### 11.4. Перевірка анотації та Reflection API
 
-### Фізичні та логічні рядки CSV
+Перевірено:
 
-У прикладі з трьома звичайними посилками файл містить:
+- наявність @CsvColumn;
+- доступність анотації під час виконання;
+- використання value();
+- правильність назв колонок;
+- сортування за назвою Java-поля;
+- формування CSV-заголовка;
+- підтримку порожньої колекції;
+- незалежність експортера від ParcelRecord;
+- кешування reflection-полів;
+- підтримку успадкованих полів.
 
+### 11.5. Перевірка ParcelRecord
+
+Перевірено:
+
+- створення коректного запису;
+- відхилення null trackingNumber;
+- відхилення порожнього trackingNumber;
+- відхилення нульової ваги;
+- відхилення від'ємної ваги;
+- відхилення NaN;
+- відхилення Infinity;
+- відхилення -Infinity;
+- відхилення некоректних габаритів;
+- відхилення некоректного міста;
+- відхилення null status;
+- відновлення записів із CSV;
+- збереження першопричини винятку.
+
+Інваріанти перевіряються безпосередньо через створення об'єктів канонічним конструктором, а не лише через CSV-імпорт.
+
+### 11.6. Перевірка CSV та файлового round-trip
+
+Перевірено:
+
+- формування CSV-заголовка;
+- формування CSV-записів;
+- екранування ком;
+- екранування подвійних лапок;
+- багаторядкові поля;
+- LF;
+- CRLF;
+- CR;
+- розбір CSV-документа;
+- запис фізичного CSV-файла;
+- читання фізичного CSV-файла;
+- повторний імпорт експортованих даних;
+- рівність початкових та відновлених записів;
+- UTF-8;
+- некоректний заголовок;
+- відсутній файл;
+- помилки файлових операцій.
+
+### 11.7. Інтеграційне тестування
+
+У MainTest перевіряються:
+
+- довідка програми;
+- виведення версії;
+- некоректні аргументи;
+- відсутність значень аргументів;
+- попередній сценарій формування звіту;
+- новий CSV-сценарій;
+- імпорт записів;
+- пошук за Predicate;
+- створення CSV та JSON;
+- повторний імпорт CSV;
+- успішний файловий round-trip;
+- обробка помилок головної програми.
+
+### 11.8. Фінальний локальний результат
+
+```text
+Tests run: 200, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
 ```
-4 фізичні рядки
-```
 
-Пояснення:
+| Показник | Результат |
+|---|---:|
+| Виконано тестів | 200 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Нових тестів у версії 5.0.1 | 30 |
+| Загалом додано в Lab 5 | 99 |
 
-```
-1 header
-3 звичайні data records
-```
-
-Якщо одне поле містить один перенос рядка, кількість фізичних рядків збільшується до п'яти.
-
-Логічно parser відновлює:
-
-```
-1 header + 3 records
-```
-
-Після пропуску header створюється:
-
-```
-3 ParcelRecord
-```
+Попередні автоматизовані тести лабораторних робіт №1–4 збережено та успішно виконано.
 
 ---
 
 ## 12. Інфраструктура, JAR, CI та додаткове завдання
 
-Команди:
+### 12.1. Maven
+
+Для керування залежностями, тестування та пакування використовується Maven Wrapper.
+
+Основні команди:
 
 ```powershell
 .\mvnw.cmd test
+```
+
+```powershell
 .\mvnw.cmd verify
+```
+
+```powershell
 .\mvnw.cmd package
 ```
 
@@ -3735,229 +4145,235 @@ BUILD SUCCESS
 .\mvnw.cmd clean verify
 ```
 
-Результат:
+Фактичний результат для версії 5.0.1:
 
-```
-Tests run: 170, Failures: 0, Errors: 0, Skipped: 0
+```text
+Tests run: 200, Failures: 0, Errors: 0, Skipped: 0
+
 BugInstance size is 0
 Error size is 0
 No errors/warnings found
+
 BUILD SUCCESS
+
+Total time: 10.339 s
 ```
 
-SpotBugs не знаходить дефектів.
+### 12.2. SpotBugs
 
-JAR:
+Для статичного аналізу використовується SpotBugs.
 
+Фінальний результат:
+
+```text
+BugInstance size is 0
+Error size is 0
+No errors/warnings found
 ```
-target/lab01-5.0.0.jar
+
+Статичний аналіз не виявив дефектів у межах налаштованих перевірок.
+
+### 12.3. Виконуваний JAR
+
+Для пакування використовується Maven Shade Plugin.
+
+Створений виконуваний файл:
+
+```text
+target/lab01-5.0.1.jar
 ```
 
-Версія:
+Версія проєкту:
+
+```xml
+<version>5.0.1</version>
+```
+
+Перевірка:
 
 ```powershell
-java -jar target\lab01-5.0.0.jar --version
+java -jar target/lab01-5.0.1.jar --version
 ```
 
-Результат:
+Фактичний результат:
 
-```
-lab01 5.0.0
-```
-
-### CSV та JSON export
-
-Для демонстрації експорту створено:
-
-```
-ExportDemo
+```text
+lab01 5.0.1
 ```
 
-Запуск:
+### 12.4. Запуск головного сценарію
 
 ```powershell
-java -cp target/lab01-5.0.0.jar ua.lpnu.kzp.ExportDemo
+java -jar target/lab01-5.0.1.jar
 ```
 
-Результат:
+Для коректного відображення українських символів у Windows PowerShell:
 
-```
-Кількість посилок: 3
-CSV-файл: target\exports\parcels.csv
-JSON-файл: target\exports\parcels.json
-Експорт успішно завершено.
+```powershell
+java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" "-Dstderr.encoding=UTF-8" -jar target/lab01-5.0.1.jar
 ```
 
-Створено файли:
+Запуск із зазначенням вхідного файла:
 
+```powershell
+java -jar target/lab01-5.0.1.jar --csv-input data/parcels.csv
 ```
-target/exports/parcels.csv
-target/exports/parcels.json
+
+Запуск із власним каталогом експорту:
+
+```powershell
+java -jar target/lab01-5.0.1.jar --csv-input data/parcels.csv --export-dir target/check-exports
 ```
 
 Перевірка створених файлів:
 
 ```powershell
-Get-ChildItem target/exports
+Get-ChildItem target/check-exports
 ```
 
-Перегляд CSV:
+Під час контрольного запуску виправленого сценарію до оновлення номера версії отримано:
 
-```powershell
-Get-Content target/exports/parcels.csv -Encoding UTF8
-```
+| Файл | Розмір |
+|---|---:|
+| parcels.csv | 257 байтів |
+| parcels.json | 784 байти |
 
-Перегляд JSON:
-
-```powershell
-Get-Content target/exports/parcels.json -Encoding UTF8
-```
-
-### Додаткове завдання — другий формат
+### 12.5. Додаткове завдання — другий формат експорту
 
 Створено спільний контракт:
 
-```
+```java
 Exporter<T>
 ```
 
 Реалізації:
 
-```
+```java
 CsvExporter<T>
 JsonExporter<T>
 ```
 
-JSON використовує ті самі поля:
+JSON-експортер використовує ті самі поля з анотацією @CsvColumn, що й CSV-експортер.
 
-```
-@CsvColumn
-```
-
-Для експорту не потрібно створювати окрему предметну модель.
-
-Запуск:
-
-```powershell
-java -cp target/lab01-5.0.0.jar ua.lpnu.kzp.ExportDemo
-```
-
-Створюється JSON-масив із трьох об'єктів.
+Окрема предметна модель для JSON не створюється.
 
 Приклад JSON:
 
 ```json
 [
   {
-    "Номер": "P001",
-    "Вага": 2.5,
-    "Габарити": "20x15x10",
     "Місто": "Львів",
-    "Статус": "IN_TRANSIT"
+    "Габарити": "20x15x10",
+    "Статус": "IN_TRANSIT",
+    "Номер": "P001",
+    "Вага": 2.5
   },
   {
-    "Номер": "P002",
-    "Вага": 10.0,
-    "Габарити": "50x40x30",
     "Місто": "Київ",
-    "Статус": "DELIVERED"
+    "Габарити": "50x40x30",
+    "Статус": "DELIVERED",
+    "Номер": "P002",
+    "Вага": 10.0
   },
   {
-    "Номер": "P003",
-    "Вага": 0.8,
-    "Габарити": "15x10x5",
     "Місто": "Одеса",
-    "Статус": "IN_TRANSIT"
+    "Габарити": "15x10x5",
+    "Статус": "IN_TRANSIT",
+    "Номер": "P003",
+    "Вага": 0.8
   }
 ]
 ```
 
-JSON exporter підтримує:
+JSON-експортер підтримує:
 
 - String;
 - Number;
 - Boolean;
 - null;
-- escaping спеціальних символів;
+- екранування спеціальних символів;
 - українські символи;
-- explicit UTF-8.
+- явне кодування UTF-8.
 
-Складне значення зберігається як:
+Приклад складного значення:
 
 ```json
 "Місто": "Львів, відділення \"№1\"\nУкраїна"
 ```
 
-Коректність JSON перевірено через:
+Перевірка JSON через PowerShell:
 
 ```powershell
 Get-Content target/exports/parcels.json -Encoding UTF8 -Raw | ConvertFrom-Json
 ```
 
-### Додаткове завдання — reflection cache
+### 12.6. Додаткове завдання — reflection cache
 
-Створено:
+Для пошуку та кешування анотованих полів використовується:
 
-```
+```java
 CsvFieldResolver
 ```
 
-Список reflection-полів кешується для повторного використання.
+Кешування дозволяє повторно використовувати вже знайдені та відсортовані поля.
 
-Без кешування для кожного об'єкта необхідно повторно виконувати:
+Без кешування:
 
-```
+```text
 Reflection lookup
-↓
+        ↓
 Пошук @CsvColumn
-↓
+        ↓
 Сортування полів
-↓
+        ↓
 Отримання значень
-↓
+        ↓
 CSV export
 ```
 
 З кешуванням:
 
-```
+```text
 Reflection lookup
-↓
+        ↓
 Пошук @CsvColumn
-↓
+        ↓
 Сортування полів
-↓
+        ↓
 Кешування
-↓
+        ↓
 Повторне використання полів
-↓
+        ↓
 CSV export
 ```
 
-Для вимірювання продуктивності створено:
+У версії 5.0.1 механізм кешування адаптовано до сортування за назвою Java-поля.
 
-```
+Для вимірювання продуктивності використовується:
+
+```java
 CsvBenchmark
 ```
 
-Запуск:
+Команда запуску:
 
 ```powershell
-java -cp target/lab01-5.0.0.jar ua.lpnu.kzp.CsvBenchmark
+java -cp target/lab01-5.0.1.jar ua.lpnu.kzp.CsvBenchmark
 ```
 
-Набір:
+Параметри benchmark:
 
-```
-100000 records
-5 measurements
-```
+- 100 000 записів;
+- 3 прогрівальні ітерації;
+- 5 вимірювальних ітерацій;
+- вимірювання часу повного CSV-експорту;
+- порівняння кешованої та некешованої реалізацій.
 
-Порівнюється час повного CSV export з кешуванням та без кешування.
+### 12.7. Результати попереднього benchmark
 
-Фактичні результати:
+Наведені вимірювання отримано для версії 5.0.0.
 
-| **Вимірювання** | **З кешем, мс** | **Без кешу, мс** |
+| Вимірювання | З кешем, мс | Без кешу, мс |
 |---|---:|---:|
 | 1 | 58.062 | 80.430 |
 | 2 | 46.571 | 78.946 |
@@ -3966,9 +4382,21 @@ java -cp target/lab01-5.0.0.jar ua.lpnu.kzp.CsvBenchmark
 | 5 | 44.062 | 76.848 |
 | Середній час | 47.350 | 78.686 |
 
+Прискорення:
+
+```text
+78.686 / 47.350 = 1.66
+```
+
+Скорочення часу:
+
+```text
+(78.686 - 47.350) / 78.686 × 100% = 39.82%
+```
+
 Результат:
 
-```
+```text
 Середній час з кешем: 47.350 мс
 Середній час без кешу: 78.686 мс
 Прискорення: 1.66 раза
@@ -3976,73 +4404,36 @@ java -cp target/lab01-5.0.0.jar ua.lpnu.kzp.CsvBenchmark
 Результати CSV-експорту однакові: true
 ```
 
-Прискорення:
+Попереднє вимірювання показало, що кешування дозволяє скоротити час експорту без зміни вихідних даних.
 
-```
-78.686 / 47.350 = 1.66
-```
+Для версії 5.0.1 коректність механізму кешування підтверджується автоматизованими тестами.
 
-Скорочення часу:
+Нове вимірювання продуктивності версії 5.0.1 на момент оформлення звіту ще не виконано.
 
-```
-(78.686 - 47.350) / 78.686 × 100% = 39.82%
-```
+Результати benchmark залежать від апаратного забезпечення, JVM та середовища виконання.
 
-Обидва способи створили однаковий CSV.
+### 12.8. Додаткове завдання — успадковані поля
 
-Тобто оптимізація не змінює результат експорту.
+Реалізовано підтримку полів @CsvColumn, оголошених у суперкласах.
 
-Результати вимірювання отримано під час конкретного локального запуску та можуть залежати від середовища виконання.
+CsvFieldResolver проходить ієрархію класів та формує спільний список анотованих полів.
 
-### Додаткове завдання — успадковані поля
+Поля сортуються за назвою Java-поля.
 
-Додатково реалізовано підтримку успадкованих полів, позначених `@CsvColumn`.
+Для однакових назв додатково враховується назва класу, у якому оголошено поле.
 
-`CsvFieldResolver` збирає анотовані поля з ієрархії класів, після чого формує спільний детерміновано відсортований список.
+Підтримка успадкованих полів використовується у:
 
-Порядок полів визначається параметром:
-
-```
-order
-```
-
-анотації `@CsvColumn`.
-
-Завдяки цьому підтримка успадкованих полів використовується як у:
-
-```
+```java
 CsvExporter<T>
-```
-
-так і в:
-
-```
 JsonExporter<T>
 ```
 
-Підтримку перевірено автоматизованими тестами.
+Коректність реалізації перевіряється автоматизованими тестами.
 
-Після додавання бонусних завдань фінальний локальний результат:
+### 12.9. GitHub Actions
 
-```
-Tests run: 170, Failures: 0, Errors: 0, Skipped: 0
-BugInstance size is 0
-Error size is 0
-No errors/warnings found
-BUILD SUCCESS
-```
-
-### GitHub Actions
-
-Workflow запускає:
-
-```
-ubuntu-latest
-windows-latest
-macos-latest
-```
-
-CI matrix:
+Для кросплатформного тестування налаштовано CI matrix:
 
 ```yaml
 strategy:
@@ -4051,186 +4442,216 @@ strategy:
     os: [ubuntu-latest, windows-latest, macos-latest]
 ```
 
-На кожній ОС налаштовано:
+На кожній операційній системі передбачено:
 
-- Java 21;
-- Maven Wrapper;
-- Maven `verify`;
-- запуск 170 тестів;
-- SpotBugs;
-- перевірку `--version`;
+- налаштування Java 21;
+- використання Maven Wrapper;
+- Maven verify;
+- виконання автоматизованих тестів;
+- статичний аналіз SpotBugs;
+- пакування виконуваного JAR;
+- перевірку версії;
 - перевірку відповідності Git tag версії проєкту;
-- CSV export;
-- JSON export;
-- workflow artifact.
+- створення CSV;
+- створення JSON;
+- публікацію artifacts.
 
-Для публікації передбачено:
+Для версії 5.0.0 кросплатформний CI був успішно виконаний.
 
-```
-lab01-5.0.0.jar
+Для версії 5.0.1 передбачено повторну перевірку після публікації виправлень у GitHub.
+
+Очікувані artifacts:
+
+```text
+lab01-5.0.1.jar
 parcels.csv
 parcels.json
 ```
 
-Фінальне посилання на зелений CI run буде зафіксовано після фінального push гілки `lab5-level3` та створення Pull Request.
+Результати нового CI будуть зафіксовані після виконання workflow для версії 5.0.1.
 
 ---
 
-## 13. GitHub Issues і Pull Request
+## 13. GitHub Issues і Pull Requests
 
-Для Lab 5 створено:
+### 13.1. GitHub Issues
 
-| **Issue** | **Зміна** | **Перевірка** |
-|---|---|---|
-| `#56` | Repository, DataStorageException, Reflection API, CSV export | unit-тести |
-| `#58` | універсальний CSV exporter, parser, round-trip | parser та round-trip tests |
-| `#60` | CI, artifacts, документація, версія, release | verify та CI matrix |
+| Issue | Зміст |
+|---|---|
+| #56 | Repository, DataStorageException, Reflection API та CSV export |
+| #58 | Універсальний CSV exporter, parser та round-trip |
+| #60 | CI, artifacts, документація та Release 5.0.0 |
+| #62 | Fix Lab 5 implementation according to teacher feedback |
 
-Робочі гілки:
+Посилання на Issue з виправленнями:
 
-```
+https://github.com/igorok-1715/kzplab01-mishchenko/issues/62
+
+### 13.2. Робочі гілки
+
+```text
 lab5-level1
 lab5-level2
 lab5-level3
+lab5-fix
 ```
 
-Pull Requests:
+### 13.3. Pull Requests
 
-| **Pull Request** | **Призначення** | **Стан** |
+| Pull Request | Призначення | Стан |
 |---|---|---|
-| `#57` | реалізація рівня 1 | Merged |
-| `#59` | реалізація рівня 2 | Merged |
+| #57 | Реалізація рівня 1 | Merged |
+| #59 | Реалізація рівня 2 | Merged |
+| #61 | Реалізація рівня 3 | Merged |
 
-Результати GitHub Actions:
+Для інтеграції виправлень версії 5.0.1 передбачено окремий Pull Request:
 
-| **CI** | **Призначення** | **Результат** |
+```text
+lab5-fix -> main
+```
+
+В описі Pull Request використовується:
+
+```text
+Closes #62
+```
+
+### 13.4. Попередні результати GitHub Actions
+
+| CI | Призначення | Результат |
 |---|---|---|
-| `#71` | перевірка рівня 1 | Success |
-| `#72` | перевірка main після merge рівня 1 | Success |
-| `#73` | перевірка рівня 2 | Success |
-| `#74` | перевірка main після merge рівня 2 | Success |
+| #71 | Перевірка рівня 1 | Success |
+| #72 | Перевірка main після merge рівня 1 | Success |
+| #73 | Перевірка рівня 2 | Success |
+| #74 | Перевірка main після merge рівня 2 | Success |
+| #75 | Перевірка Pull Request рівня 3 | Success |
+| #76 | Перевірка main після merge рівня 3 | Success |
+| #77 | Перевірка тегу v5.0.0 | Success |
 
-Фінальна робоча гілка:
+### 13.5. Усунення зауважень викладача
 
-```
-lab5-level3
-```
+У межах Issue #62 виконано виправлення:
 
-Фінальний Pull Request:
+| № | Зауваження викладача | Реалізоване виправлення |
+|---:|---|---|
+| 1 | Не реалізовано пошук у сховищі за Predicate | Реалізовано Repository.find(Predicate<? super T>) |
+| 2 | CSV-імпорт та експорт не інтегровані у головний сценарій | Створено ParcelCsvStorage та інтегровано файлові операції у Main |
+| 3 | Тест не перевіряє повторний імпорт експортованих даних | Додано файлові round-trip та інтеграційні тести |
+| 4 | Контракт анотації не відповідає методичці | Реалізовано value() та сортування за назвою Java-поля |
+| 5 | Канонічний конструктор не перевіряє інваріанти | Додано компактний канонічний конструктор ParcelRecord із валідацією |
 
-```
-lab5-level3 -> main
-```
+### 13.6. Результати локальної перевірки виправлень
 
-В описі:
+- [x] Реалізовано пошук за Predicate.
+- [x] Інтегровано файловий CSV-імпорт та експорт у Main.
+- [x] Додано тести повторного імпорту.
+- [x] Виправлено контракт @CsvColumn.
+- [x] Реалізовано сортування за назвою поля.
+- [x] Реалізовано перевірку інваріантів.
+- [x] Додано 30 нових тестів.
+- [x] Успішно виконано 200 JUnit 5 тестів.
+- [x] SpotBugs — 0 дефектів.
+- [x] Maven BUILD SUCCESS.
+- [x] Перевірено файловий round-trip.
+- [x] Перевірено запуск без аргументів.
+- [x] Перевірено створення CSV та JSON.
+- [x] Оновлено версію до 5.0.1.
+- [ ] Виконано CI для версії 5.0.1.
+- [ ] Інтегровано Pull Request виправлень у main.
+- [ ] Створено Git tag v5.0.1.
+- [ ] Опубліковано GitHub Release v5.0.1.
 
-```
-Closes #60
-```
+### 13.7. Release
 
-До Pull Request додаються:
+Попередній реліз:
 
-- локальний результат `verify`;
-- 170 успішних тестів;
-- приклад CSV;
-- приклад JSON;
-- результат round-trip;
-- таблиця помилок;
-- результати benchmark;
-- CI на трьох ОС;
-- JAR, CSV і JSON artifacts.
-
-Після успішного CI та merge створюється тег:
-
-```
+```text
 v5.0.0
 ```
 
-та GitHub Release версії 5.0.0.
+Запланований тег виправленої версії:
+
+```text
+v5.0.1
+```
+
+Після успішного CI та інтеграції Pull Request передбачено створення нового Git tag і GitHub Release.
 
 ---
 
-## 14. Порівняння стану
+## 14. Порівняння стану проєкту
 
-Контрольний режим попередньої лабораторної роботи збережено:
+### 14.1. Збереження попередньої функціональності
 
-```powershell
-java -jar target\lab01-5.0.0.jar
-```
+Попередній сценарій лабораторних робіт №1–4 збережено.
 
-Для коректного відображення українських символів у Windows можна використовувати:
+Запуск:
 
 ```powershell
-java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" "-Dstderr.encoding=UTF-8" -jar target/lab01-5.0.0.jar
-```
-
-Контрольний результат Lab 4:
-
-```
-Коректних записів: 3
-Середня вага: 4.43 кг
-Найбільший термін: 4 дн.
-Експрес-доставлень: 2
-Помилок: 5
+java -jar target/lab01-5.0.1.jar --input data/input.csv --output out/report.txt
 ```
 
 Контрольні показники попередньої лабораторної роботи:
 
-| **Показник** | **Lab 4** |
+| Показник | Значення |
 |---|---:|
 | Коректних записів | 3 |
 | Середня вага | 4.43 кг |
 | Сумарна вага | 13.30 кг |
 | Мінімальна вага | 0.80 кг |
 | Максимальна вага | 10.00 кг |
-| Найбільший термін | 4 дн. |
+| Найбільший термін | 4 дні |
 | Експрес-доставлень | 2 |
 | Помилок | 5 |
 
-Попередні автоматизовані тести збережено та успішно пройдено.
+Збереження попередньої функціональності підтверджується успішним виконанням регресійних та інтеграційних тестів.
 
-Окреме порівняння консольного виводу Lab 4 і Lab 5 не наведено, тому збереження попередньої функціональності підтверджується результатами регресійного тестування.
+### 14.2. Порівняння функціональності
 
-Додано:
+| Показник | Lab 4 | Lab 5 v5.0.0 | Lab 5 v5.0.1 |
+|---|---|---|---|
+| Поліморфна модель Parcel | Так | Так | Так |
+| Stream API | Так | Так | Так |
+| Optional | Так | Так | Так |
+| Generic Repository | — | Так | Так |
+| Пошук за Predicate у Repository | — | — | Так |
+| DataStorageException | — | Так | Так |
+| ParcelRecord | — | Так | Так |
+| Інваріанти в канонічному конструкторі | — | — | Так |
+| CsvColumn | — | Так | Так |
+| Контракт value() | — | — | Так |
+| Сортування за назвою поля | — | — | Так |
+| Reflection API exporter | — | Так | Так |
+| CSV escaping | — | Так | Так |
+| CSV round-trip у пам'яті | — | Так | Так |
+| Файловий CSV-імпорт | — | — | Так |
+| Файловий round-trip | — | — | Так |
+| Інтеграція CSV у Main | — | — | Так |
+| JSON exporter | — | Так | Так |
+| Reflection cache | — | Так | Так |
+| Успадковані поля | — | Так | Так |
+| Кількість тестів | 101 | 170 | 200 |
+| Дефекти SpotBugs | 0 | 0 | 0 |
+| Версія | 4.0.1 | 5.0.0 | 5.0.1 |
 
-```
-Repository<T>
-CSV
-Reflection
-round-trip
-JSON
-cache
-```
+### 14.3. Порівняння кількості тестів
 
-Порівняння функціональності:
-
-| **Показник** | **Lab 4** | **Lab 5** |
-|---|---|---|
-| Поліморфна модель Parcel | Так | Так |
-| Stream API | Так | Так |
-| Optional | Так | Так |
-| Generic Repository | — | Так |
-| DataStorageException | — | Так |
-| CsvColumn | — | Так |
-| Reflection API exporter | — | Так |
-| CSV round-trip | — | Так |
-| JSON exporter | — | Так |
-| Reflection cache | — | Так |
-| Кількість тестів | 101 | 170 |
-| Дефекти SpotBugs | 0 | 0 |
-| Версія | 4.0.0 | 5.0.0 |
-
-Кількість тестів:
-
-```
-Lab 4 -> 101
-Lab 5 -> 170
+```text
+Lab 4          -> 101 тест
+Lab 5 v5.0.0   -> 170 тестів
+Lab 5 v5.0.1   -> 200 тестів
 ```
 
-Загалом додано:
+У версії 5.0.1 додано:
 
+```text
+200 - 170 = 30 тестів
 ```
-69 нових автоматизованих тестів
+
+Загалом у лабораторній роботі №5 додано:
+
+```text
+200 - 101 = 99 тестів
 ```
 
 ---
@@ -4239,85 +4660,82 @@ Lab 5 -> 170
 
 **Використані інструменти ШІ:** ChatGPT (OpenAI), Claude (Anthropic).
 
-Під час виконання лабораторної роботи основний обсяг роботи виконувався мною. Інструменти штучного інтелекту використовувалися як допоміжні засоби для отримання рекомендацій, пояснення окремих технічних питань та аналізу можливих помилок.
+**Мій внесок:** працював над структурою проєкту, інтеграцією програмних компонентів, опрацьовував логіку зберігання, експорту та відновлення даних. Вносив зміни до програмного коду, налаштовував середовище розроблення, запускав автоматизовані тести, аналізував результати та перевіряв працездатність програми. Після отримання зауважень викладача працював над виправленнями, інтеграцією нового файлового сценарію та повторною перевіркою проєкту.
 
-**Мій внесок:** працював над структурою проєкту, реалізацією та інтеграцією програмних компонентів, опрацьовував логіку зберігання, експорту та відновлення даних. Вносив зміни до програмного коду, налаштовував середовище розроблення, запускав автоматизовані тести, аналізував отримані результати та виправляв виявлені помилки.
+**Внесок ШІ:** допомога з підготовкою та коригуванням програмного коду, реалізацією окремих класів і тестів, поясненням принципів Generics, Predicate, Reflection API, Java record, файлових операцій та CSV.
 
-**Внесок ШІ:** надання рекомендацій щодо реалізації окремих компонентів, пояснення принципів роботи технологій, допомога з аналізом фрагментів програмного коду, пошуком причин помилок та оформленням документації.
+### 15.1. Виконана робота
 
-### Самостійно виконана робота
+- Аналіз методичних вимог лабораторної роботи.
+- Організація структури Java-проєкту.
+- Робота над реалізацією Repository.
+- Інтеграція пошуку за Predicate.
+- Робота з DataStorageException.
+- Створення та інтеграція ParcelRecord.
+- Перевірка інваріантів предметної моделі.
+- Робота з анотацією @CsvColumn.
+- Опрацювання Reflection API.
+- Інтеграція CSV-експортера та CSV-парсера.
+- Інтеграція ParcelCsvStorage.
+- Робота над головним сценарієм програми.
+- Перевірка CSV escaping.
+- Перевірка файлового round-trip.
+- Робота над JSON-експортом.
+- Інтеграція спільного контракту Exporter.
+- Перевірка кешування reflection-полів.
+- Перевірка підтримки успадкованих полів.
+- Запуск benchmark на 100 000 записів.
+- Аналіз результатів вимірювання.
+- Запуск автоматизованих тестів.
+- Перевірка результатів SpotBugs.
+- Перевірка виконуваного JAR.
+- Робота з GitHub Issues та Pull Requests.
+- Опрацювання п'яти зауважень викладача.
+- Оновлення версії до 5.0.1.
+- Оформлення документації проєкту.
 
-- аналіз методичних вимог лабораторної роботи;
-- організація структури проєкту;
-- робота над реалізацією `Repository<T>`;
-- створення та інтеграція `ParcelRecord`;
-- робота з власним винятком `DataStorageException`;
-- реалізація та перевірка анотації `@CsvColumn`;
-- опрацювання механізмів Reflection API;
-- інтеграція CSV-експортера та CSV-парсера;
-- перевірка коректності CSV escaping;
-- перевірка відновлення об'єктів із CSV;
-- виконання round-trip тестування;
-- робота над реалізацією JSON-експорту;
-- інтеграція спільного контракту `Exporter<T>`;
-- робота над кешуванням reflection-полів;
-- перевірка підтримки успадкованих полів;
-- запуск benchmark на 100 000 посилок;
-- аналіз та порівняння результатів вимірювання;
-- запуск модульних тестів;
-- виправлення зауважень SpotBugs;
-- перевірка працездатності виконуваного JAR;
-- налаштування GitHub Actions;
-- створення GitHub Issues, робочих гілок та Pull Requests;
-- перевірка й оформлення документації проєкту.
+### 15.2. Використані ролі ШІ
 
-### Використання ШІ
+- **Консультант** — пояснення технічних питань.
+- **Розробник** — допомога з підготовкою програмного коду.
+- **Валідатор** — підготовка перевірок та крайових випадків.
+- **Рецензент** — аналіз відповідності реалізації вимогам.
+- **Документатор** — допомога з README, REPORT та CHANGELOG.
 
-ChatGPT та Claude використовувалися для:
+### 15.3. Прийняті технічні рішення
 
-- пояснення окремих принципів Generics, annotations та Reflection API;
-- отримання рекомендацій щодо програмної реалізації;
-- аналізу окремих фрагментів коду;
-- підготовки та коригування допоміжних фрагментів коду й тестів;
-- пошуку можливих причин помилок;
-- пояснення результатів статичного аналізу;
-- отримання рекомендацій щодо оптимізації;
-- допомоги в оформленні README та REPORT.
+- Використання Repository<T> без raw types.
+- Використання Function<T, String> для визначення ключа.
+- Використання Predicate<? super T> для пошуку.
+- Використання Java record для предметної моделі.
+- Перевірка інваріантів у канонічному конструкторі.
+- Використання runtime-анотації @CsvColumn.
+- Використання value() для назви колонки.
+- Сортування за назвою Java-поля.
+- Незалежність експортера від предметної моделі.
+- Явне використання UTF-8.
+- Розділення CSV-парсингу та файлових операцій.
+- Використання ParcelCsvStorage для файлового імпорту.
+- Інтеграція нового сценарію у Main.
+- Збереження першопричини винятку.
+- Використання спільного контракту Exporter<T>.
+- Кешування reflection-полів.
+- Підтримка успадкованих полів.
+- Автоматизоване тестування файлового round-trip.
 
-### Використані ролі ШІ
+### 15.4. Скориговані рішення
 
-- **Консультант** — пояснення технічних питань та надання рекомендацій.
-- **Розробник** — допомога з окремими фрагментами програмного коду.
-- **Валідатор** — рекомендації щодо перевірки крайових випадків.
-- **Рецензент** — аналіз окремих програмних рішень та їх відповідності методичним вимогам.
-- **Документатор** — допомога зі структуруванням технічної документації.
+Після отримання зауважень викладача:
 
-### Прийняті технічні рішення
-
-Під час виконання лабораторної роботи було опрацьовано та застосовано такі рішення:
-
-- використання `Repository<T>` без raw types;
-- використання `Predicate<? super T>`;
-- використання runtime-анотації `@CsvColumn`;
-- визначення порядку колонок через параметр `order`;
-- забезпечення незалежності експортера від предметної моделі;
-- явне використання кодування UTF-8;
-- реалізація документного CSV-парсера;
-- збереження першопричини винятку через `cause`;
-- перевірка NaN та Infinity;
-- реалізація предметного методу `fromCsv(String)`;
-- використання спільного контракту `Exporter<T>`;
-- кешування reflection-полів;
-- підтримка успадкованих анотованих полів;
-- порівняння продуктивності повного CSV-експорту з кешуванням та без кешування.
-
-### Скориговані рішення
-
-У процесі розроблення та перевірки програми:
-
-- додано явну перевірку null-значень під час відновлення `ParcelRecord`;
-- усунено зауваження SpotBugs щодо обробки `NullPointerException`;
-- доповнено перевірку коректності ваги через
+- реалізовано відсутній пошук за Predicate;
+- замінено виключно рядковий CSV-сценарій повноцінним файловим сценарієм;
+- додано перевірку повторного імпорту фізичних CSV-файлів;
+- замінено name() та order() на value();
+- змінено порядок сортування анотованих полів;
+- адаптовано CSV-імпорт до нового порядку колонок;
+- перенесено перевірку інваріантів у канонічний конструктор;
+- розширено модульні та інтеграційні тести;
+- оновлено документацію та версію проєкту.
 
 ---
 
@@ -4325,36 +4743,38 @@ ChatGPT та Claude використовувалися для:
 
 ### 1. Яку проблему розв'язує параметр типу в Repository?
 
-Він дозволяє створити одне типобезпечне сховище для різних типів об'єктів без дублювання класів та без ручних приведень типів.
+Параметр типу дозволяє створити універсальне типобезпечне сховище для різних типів об'єктів без дублювання класів та ручних приведень типів.
 
 Наприклад:
 
 ```java
 Repository<ParcelRecord> repository =
-        new Repository<>();
+        new Repository<>(ParcelRecord::trackingNumber);
 ```
 
-У таке сховище можна додавати об'єкти типу `ParcelRecord`.
+Компілятор контролює, щоб до такого сховища передавалися об'єкти відповідного типу.
 
 ### 2. Чим параметризований клас відрізняється від raw type?
 
-Параметризований клас зберігає інформацію про тип на рівні перевірок компілятора:
+Параметризований клас:
 
-```
+```java
 Repository<ParcelRecord>
 ```
 
+зберігає інформацію про тип для перевірок компілятора.
+
 Raw type:
 
-```
+```java
 Repository
 ```
 
-вимикає частину compile-time перевірок і може призвести до помилок типів.
+вимикає частину перевірок типів і може призвести до некоректних приведень та ClassCastException.
 
 ### 3. Навіщо Predicate<? super T> у методі пошуку?
 
-Він описує умову пошуку та дозволяє використовувати predicate для `T` або його супертипу.
+Predicate визначає логічну умову, за якою відбираються записи.
 
 Наприклад:
 
@@ -4364,48 +4784,48 @@ repository.find(
 );
 ```
 
-У результаті отримуються посилки, вага яких перевищує 5 кг.
+Конструкція ? super T дозволяє передавати Predicate для типу T або його супертипу.
 
-### 4. Чому all() має повертати незмінний знімок?
+### 4. Чому метод отримання всіх записів має повертати незмінний знімок?
 
-Щоб зовнішній код не міг змінити внутрішню колекцію repository.
+Щоб зовнішній код не міг неконтрольовано змінювати внутрішню структуру сховища.
 
-Незмінний знімок можна створити через:
+У поточній реалізації використовується метод findAll().
+
+Для створення незмінного знімка колекції можна використовувати:
 
 ```java
 List.copyOf(items)
 ```
 
-Це дозволяє захистити структуру внутрішньої колекції від неконтрольованих змін.
+Це захищає структуру колекції від зовнішніх змін.
 
 ### 5. Що таке checked exception і коли він доречний у цій роботі?
 
-Checked exception — це виняток, який компілятор вимагає обробити через `try-catch` або передати через `throws`.
+Checked exception — виняток, який компілятор вимагає обробити через try-catch або оголосити через throws.
 
 Приклад:
 
-```
+```java
 IOException
 ```
 
-У роботі він виникає під час виконання файлових операцій.
+У роботі він виникає під час читання та запису фізичних файлів.
 
-`DataStorageException` використовується для додавання контексту до помилок CSV, файлів та reflection.
-
-Належність власного винятку до checked або unchecked визначається його суперкласом.
+DataStorageException використовується для додавання контексту до помилок файлових операцій, CSV та Reflection API.
 
 ### 6. Для чого зберігати cause власного винятку?
 
-Щоб не втрачати початкову технічну причину, наприклад:
+Cause дозволяє зберегти початкову технічну причину помилки.
 
-```
+Наприклад:
+
+```java
 IOException
 NumberFormatException
 IllegalArgumentException
 IllegalAccessException
 ```
-
-При цьому `DataStorageException` додає зрозумілий контекст операції.
 
 Для отримання першопричини використовується:
 
@@ -4413,15 +4833,23 @@ IllegalAccessException
 exception.getCause()
 ```
 
+Це полегшує діагностику та тестування помилок.
+
 ### 7. Чим Path і Files кращі за складання шляху рядком?
 
-`Path` і `Files` надають стандартний кросплатформний API і не вимагають вручну працювати з роздільниками шляхів `\` або `/`.
+Path та Files надають стандартний кросплатформний API для роботи з файлами.
 
-Це забезпечує можливість роботи програми на Windows, Linux та macOS.
+Вони дозволяють уникнути ручного формування роздільників шляхів та забезпечують підтримку Windows, Linux і macOS.
 
-### 8. Чому кодування потрібно задавати і під час запису, і під час читання?
+Наприклад:
 
-Інакше одна операція може використати системне default encoding і дані будуть прочитані не так, як були записані.
+```java
+Path.of("data", "parcels.csv")
+```
+
+### 8. Чому кодування потрібно задавати під час запису та читання?
+
+Якщо використовувати різні кодування, текстові дані можуть бути прочитані некоректно.
 
 У роботі використовується:
 
@@ -4433,11 +4861,9 @@ StandardCharsets.UTF_8
 
 ### 9. Що роблять @Retention(RUNTIME) і @Target(FIELD)?
 
-`RUNTIME` залишає annotation доступною для reflection під час виконання.
+RetentionPolicy.RUNTIME забезпечує доступність анотації через Reflection API під час виконання.
 
-`FIELD` дозволяє застосовувати annotation до полів.
-
-У роботі:
+ElementType.FIELD визначає, що анотація застосовується до полів.
 
 ```java
 @Retention(RetentionPolicy.RUNTIME)
@@ -4446,83 +4872,81 @@ StandardCharsets.UTF_8
 
 ### 10. Чому анотація не виконує експорт сама?
 
-Annotation містить лише метадані.
+Анотація містить лише метадані.
 
 Наприклад:
 
 ```java
-@CsvColumn(name = "Вага", order = 2)
+@CsvColumn("Вага")
 ```
 
-Їх читає `CsvExporter`, який виконує реальну логіку експорту.
+Назва колонки отримується через:
 
-### 11. Чим getDeclaredFields() відрізняється від отримання публічних полів?
+```java
+annotation.value()
+```
 
-`getDeclaredFields()` повертає поля, оголошені безпосередньо в класі, включно з `private`.
+Реальну логіку експорту виконує CsvExporter.
 
-`getFields()` повертає лише публічні поля, включно з доступними успадкованими полями.
+### 11. Чим getDeclaredFields() відрізняється від getFields()?
 
-Для отримання приватних успадкованих полів необхідно окремо проходити ієрархію класів.
+getDeclaredFields() повертає поля, оголошені безпосередньо у класі, включно з private.
+
+getFields() повертає лише публічні поля, включно з доступними успадкованими полями.
+
+Для отримання приватних успадкованих полів потрібно окремо проходити ієрархію класів.
 
 ### 12. Навіщо перевіряти trySetAccessible()?
 
-Поля моделі є `private`.
+Поля предметної моделі можуть бути private.
 
-`trySetAccessible()` дозволяє перевірити, чи можна отримати reflection-доступ до такого поля.
+trySetAccessible() дозволяє перевірити можливість отримання reflection-доступу до поля.
 
-Це дає можливість перевірити доступність поля перед читанням його значення та коректно обробити ситуацію, коли доступ неможливий.
+Якщо доступ неможливий, результат дозволяє відповідним чином обробити ситуацію.
 
-### 13. Чому порядок полів для CSV потрібно зробити детермінованим?
+Універсальний експортер повинен враховувати можливі обмеження доступу до полів.
 
-Щоб однаковий клас завжди створював однаковий header і однаковий порядок значень незалежно від запуску або ОС.
+### 13. Чому порядок полів CSV повинен бути детермінованим?
 
-У роботі поля сортуються за параметром:
+Щоб однакова модель завжди формувала однаковий заголовок та порядок значень незалежно від запуску програми або операційної системи.
 
+У версії 5.0.1 поля сортуються за назвою Java-поля:
+
+```java
+Comparator.comparing(Field::getName)
 ```
-order
-```
 
-анотації `@CsvColumn`.
+Фактичний заголовок:
 
-Фактичний порядок:
-
-```
-Номер,Вага,Габарити,Місто,Статус
+```csv
+Місто,Габарити,Статус,Номер,Вага
 ```
 
 ### 14. Чому split(",") не підходить для загального CSV?
 
-Тому що кома може бути частиною quoted field:
-
-```
-"Львів, відділення №1"
-```
-
-Також quoted field може містити подвійні лапки та перенесення рядка.
-
-Звичайний `split(",")` неправильно розділить такі значення.
-
-Тому в роботі реалізовано окремий `CsvParser`.
-
-### 15. Як екрануються кома, лапка й перенесення рядка в CSV?
-
-Поле з такими символами береться у подвійні лапки.
-
-Подвійна лапка всередині поля подвоюється:
-
-```
-"
-```
-
-перетворюється на:
-
-```
-""
-```
+Кома може бути частиною значення, яке знаходиться всередині подвійних лапок.
 
 Наприклад:
 
+```csv
+"Львів, відділення №1"
 ```
+
+Також поле може містити екрановані лапки та переноси рядків.
+
+Звичайний split(",") не враховує ці правила.
+
+Тому використовується окремий CsvParser.
+
+### 15. Як екрануються кома, лапка та перенос рядка у CSV?
+
+Поле зі спеціальними символами береться у подвійні лапки.
+
+Подвійна лапка всередині поля подвоюється.
+
+Наприклад:
+
+```text
 Львів, відділення "№1"
 ```
 
@@ -4534,70 +4958,60 @@ order
 
 ### 16. Чому порожній список потребує окремого параметра Class?
 
-Якщо список порожній, exporter не може визначити тип із першого елемента.
+Якщо список порожній, експортер не може визначити тип із першого елемента.
 
-`Class<T>` потрібен для отримання анотованих полів та побудови header.
-
-Наприклад:
+Class<T> дозволяє отримати метадані класу та сформувати заголовок навіть для порожньої колекції.
 
 ```java
 new CsvExporter<>(ParcelRecord.class)
 ```
 
-дозволяє сформувати заголовок навіть для порожньої колекції.
+### 17. Чим універсальний експортер відрізняється від предметного fromCsv()?
 
-### 17. Чим універсальний експортер відрізняється від предметного fromCsv?
+Універсальний експортер працює з довільними класами через Reflection API.
 
-Exporter працює з класами, поля яких позначені анотаціями, через reflection.
+Предметний fromCsv() знає структуру конкретної моделі та виконує перетворення значень у відповідні типи.
 
-`fromCsv()` знає конкретні типи доменної моделі та виконує перетворення:
-
-```
-String -> double
-String -> ParcelStatus
-```
-
-Наприклад:
+Для актуального порядку полів:
 
 ```java
-Double.parseDouble(fields.get(1))
+Double.parseDouble(fields.get(4))
 ```
-
-та:
 
 ```java
-ParcelStatus.valueOf(fields.get(4))
+ParcelStatus.valueOf(fields.get(2))
 ```
 
-Після цього створюється об'єкт `ParcelRecord`.
+Після цього створюється ParcelRecord, канонічний конструктор якого перевіряє інваріанти.
 
 ### 18. Які рівні помилок розрізняє програма?
 
-Розрізняються:
+Програма розрізняє:
 
-```
-model validation
-CSV format
-field values
-file operations
-reflection
-```
+- помилки сховища;
+- порушення інваріантів;
+- помилки формату CSV;
+- некоректні значення полів;
+- помилки файлових операцій;
+- помилки Reflection API.
 
-Для кожного рівня передбачено відповідну реакцію та повідомлення.
-
-Для збереження першопричини використовується `DataStorageException` із параметром `cause`.
+Для збереження контексту та першопричини використовується DataStorageException.
 
 ### 19. Що доводить тест round-trip?
 
-Він доводить, що після:
+Тест перевіряє, що після циклу:
 
+```text
+Object
+  ↓
+CSV-файл
+  ↓
+Повторний імпорт
+  ↓
+Object
 ```
-object -> CSV -> object
-```
 
-не втрачаються значення, порядок та спеціальні символи.
-
-Початковий і відновлений списки є рівними.
+значення полів та порядок записів залишаються незмінними.
 
 Перевірка:
 
@@ -4605,107 +5019,133 @@ object -> CSV -> object
 assertEquals(original, restored);
 ```
 
-У роботі перевірено відновлення одного запису, декількох записів та записів зі спеціальними символами.
+У версії 5.0.1 перевірка охоплює запис фізичного файла та його повторне читання.
 
 ### 20. Чому виняток не можна поглинати порожнім catch?
 
-Тому що програма втратить інформацію про реальну причину помилки.
+Порожній catch приховує причину помилки та може створити хибне враження успішного виконання операції.
 
-Наприклад, неможливість запису CSV-файла не можна ігнорувати.
-
-Помилку потрібно обробити або передати далі разом із контекстом:
+Наприклад, помилку запису CSV-файла потрібно обробити або передати далі:
 
 ```java
 catch (IOException e) {
 
     throw new DataStorageException(
-            "Помилка запису CSV-файла: " + path, e);
+            "Помилка запису CSV-файла: " + path,
+            e
+    );
 }
 ```
+
+Це дозволяє зберегти інформацію про причину помилки.
 
 ---
 
 ## 17. Висновки
 
-У лабораторній роботі №5:
+У лабораторній роботі №5 реалізовано параметризоване сховище Repository<T> для типобезпечного зберігання предметних об'єктів.
 
-- створено параметризоване сховище `Repository<T>`;
-- raw types не використовуються;
-- реалізовано `add()`, `all()` і `find()`;
-- створено `DataStorageException`;
-- зберігається початковий `cause`;
-- створено `ParcelRecord`;
-- використано `String`, `double` і `ParcelStatus`;
-- додано перевірки NaN та Infinity;
-- реалізовано перевірку додатної ваги;
-- реалізовано перевірку статусу доставлення;
-- створено `@CsvColumn`;
-- annotation доступна через Reflection API;
-- реалізовано універсальний `CsvExporter`;
-- exporter не прив'язаний до предметної області;
-- реалізовано детермінований порядок колонок;
-- порядок визначається параметром `order`;
-- реалізовано comma, quote та multiline escaping;
-- запис і читання виконуються з explicit UTF-8;
-- реалізовано документний `CsvParser`;
-- реалізовано `fromCsv(String)`;
-- реалізовано `fromCsvFields(List<String>)`;
-- реалізовано CSV round-trip;
-- три початкові об'єкти відновлюються як три рівні об'єкти;
-- перевірено збереження спеціальних символів;
-- забезпечено підтримку LF та CRLF;
-- збережено попередню функціональність Lab 1–4;
-- кількість тестів збільшено зі 101 до 170;
-- додано 69 нових автоматизованих тестів;
-- усі тести проходять успішно;
-- `verify` і SpotBugs проходять успішно;
-- створюється executable JAR;
-- версію оновлено до `5.0.0`;
-- CI налаштовано на Ubuntu, Windows і macOS;
-- реалізовано JSON exporter через `Exporter<T>`;
-- JSON використовує ті самі `@CsvColumn`;
-- реалізовано reflection field cache;
-- реалізовано підтримку успадкованих полів;
-- виконано performance comparison на 100 000 посилок;
-- виконано п'ять вимірювань продуктивності;
-- середній час експорту з кешем становить 47.350 мс;
-- середній час експорту без кешу становить 78.686 мс;
-- cached export у контрольному запуску показав співвідношення `1.66x`;
-- час CSV-експорту скорочено на 39.82%;
-- результати CSV-експорту з кешем та без кешу однакові;
-- налаштовано публікацію JAR, CSV та JSON artifacts.
+Створено власний виняток DataStorageException із підтримкою збереження першопричини помилки.
+
+Предметну модель доставлення посилок реалізовано за допомогою Java record — ParcelRecord.
+
+Створено runtime-анотацію @CsvColumn та універсальні CSV і JSON експортери, які використовують Reflection API та спільний контракт Exporter<T>.
+
+Забезпечено явне використання UTF-8, екранування ком, подвійних лапок і переносів рядків.
+
+Реалізовано документний CSV-парсер, який підтримує багаторядкові поля та різні роздільники рядків.
+
+У межах додаткового завдання реалізовано JSON-експорт, кешування reflection-полів та підтримку успадкованих анотованих полів.
+
+Попереднє вимірювання продуктивності на 100 000 записів показало прискорення CSV-експорту з кешуванням у 1.66 раза та скорочення часу на 39.82%.
+
+Після отримання зауважень викладача виконано додаткове виправлення програмної реалізації у версії 5.0.1.
+
+Зокрема:
+
+1. Реалізовано пошук у Repository за Predicate та інтегровано його у головний сценарій.
+
+2. Створено ParcelCsvStorage для читання фізичних CSV-файлів, відновлення об'єктів та файлового експорту.
+
+3. Інтегровано CSV-імпорт, CSV-експорт, JSON-експорт і повторний імпорт безпосередньо у Main.
+
+4. Додано автоматизовані тести, які перевіряють повторний імпорт експортованих фізичних CSV-файлів.
+
+5. Виправлено контракт анотації @CsvColumn відповідно до вимог методичних матеріалів.
+
+6. Реалізовано value() та детерміноване сортування за назвою Java-поля.
+
+7. Реалізовано перевірку інваріантів у компактному канонічному конструкторі ParcelRecord.
+
+8. Забезпечено перевірку коректності предметного об'єкта незалежно від способу його створення.
+
+9. Збережено функціональність попередніх лабораторних робіт.
+
+10. Додано 30 нових автоматизованих тестів.
+
+11. Загальну кількість тестів збільшено зі 101 до 200.
+
+12. Успішно виконано повну Maven-перевірку.
+
+13. Підтверджено відсутність дефектів за результатами SpotBugs.
+
+14. Створено виконуваний JAR версії 5.0.1.
+
+15. Підтверджено успішний файловий round-trip під час контрольного запуску програми.
 
 Створені файли:
 
-```
+```text
 target/exports/parcels.csv
 target/exports/parcels.json
 ```
 
-є результатом роботи універсальних експортерів та використовують явне кодування UTF-8.
+є результатом роботи універсальних експортерів.
 
 Фінальний локальний результат:
 
-```
-Tests run: 170, Failures: 0, Errors: 0, Skipped: 0
+```text
+Tests run: 200, Failures: 0, Errors: 0, Skipped: 0
+
 BugInstance size is 0
 Error size is 0
 No errors/warnings found
+
 BUILD SUCCESS
 ```
 
-Фінальний цикл:
+Перевірка версії:
 
+```text
+lab01 5.0.1
 ```
-lab5-level3
-↓
+
+Результат контрольного запуску виправленого файлового сценарію:
+
+```text
+Імпортовано посилок: 5
+Посилок у дорозі: 2
+Відновлено посилок: 5
+Round-trip: SUCCESS
+Початкові та відновлені дані збігаються.
+```
+
+Усі п'ять зауважень викладача опрацьовано на рівні програмної реалізації та локального тестування.
+
+Виправлення підготовлено до інтеграції у головну гілку проєкту.
+
+Подальший цикл публікації:
+
+```text
+lab5-fix
+    ↓
 Pull Request
-↓
+    ↓
 GitHub Actions
-↓
+    ↓
 main
-↓
-v5.0.0
-↓
+    ↓
+v5.0.1
+    ↓
 GitHub Release
 ```

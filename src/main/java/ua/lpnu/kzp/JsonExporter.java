@@ -1,4 +1,3 @@
-
 package ua.lpnu.kzp;
 
 import java.io.IOException;
@@ -106,18 +105,18 @@ public final class JsonExporter<T> implements Exporter<T> {
     }
 
     /**
-     * Формує JSON-об'єкт.
-     */
+    * Формує JSON-об'єкт.
+    */
     private String object(T item) {
-        return getFields().stream()
-                .map(field ->
-                        "    \""
-                        + escape(field.getAnnotation(
-                                CsvColumn.class).name())
-                        + "\": "
-                        + getValue(field, item))
-                .collect(Collectors.joining(
-                        ",\n", "  {\n", "\n  }"));
+    return getFields().stream()
+            .map(field ->
+                    "    \""
+                    + escape(field.getAnnotation(
+                            CsvColumn.class).value())
+                    + "\": "
+                    + getValue(field, item))
+            .collect(Collectors.joining(
+                    ",\n", "  {\n", "\n  }"));
     }
 
     /**

@@ -50,10 +50,22 @@ jobs:
         shell: bash
         run: test "${GITHUB_REF_NAME}" = "v${{ steps.version.outputs.value }}"
 
-      - name: Generate CSV and JSON files
+      - name: Run Lab 5 main scenario and verify round-trip
         shell: bash
         run: |
-          java -cp target/lab01-${{ steps.version.outputs.value }}.jar ua.lpnu.kzp.ExportDemo
+          rm -rf target/exports
+
+          java -Dfile.encoding=UTF-8 \
+            -Dstdout.encoding=UTF-8 \
+            -Dstderr.encoding=UTF-8 \
+            -jar target/lab01-${{ steps.version.outputs.value }}.jar \
+            --csv-input data/parcels.csv \
+            --export-dir target/exports \
+            > target/lab5-run.log 2>&1
+
+          cat target/lab5-run.log
+
+          grep -Fq "Round-trip: SUCCESS" target/lab5-run.log
 
       - name: Check exported files
         shell: bash

@@ -78,4 +78,42 @@ class RepositoryTest {
         assertEquals(0, repository.size());
         assertTrue(repository.findAll().isEmpty());
     }
+
+    @Test
+    void findByPredicateReturnsMatchingRecords() {
+        repository.save(parcel);
+
+        ParcelRecord secondParcel = new ParcelRecord(
+                "P002",
+                10.0,
+                "50x40x30",
+                "Київ",
+                ParcelStatus.DELIVERED
+        );
+
+        repository.save(secondParcel);
+
+        var result = repository.find(
+                p -> p.city().equals("Львів"));
+
+        assertEquals(1, result.size());
+        assertEquals(parcel, result.get(0));
+    }
+
+    @Test
+    void findByPredicateReturnsEmptyWhenNoMatch() {
+        repository.save(parcel);
+
+        var result = repository.find(
+                p -> p.weightKg() > 100);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void findByNullPredicateThrowsException() {
+        assertThrows(DataStorageException.class,
+                () -> repository.find(null));
+    }
+
 }
