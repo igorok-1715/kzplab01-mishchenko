@@ -34,8 +34,7 @@ def format_report(result: Mapping[str, Any]) -> str:
         lines.append("\nНайдовша доставка: немає даних")
     else:
         lines.append(
-            f"\nНайдовша доставка: {longest.tracking} — {longest.days} дн. "
-            f"({longest.city})"
+            f"\nНайдовша доставка: {longest.tracking} — {longest.days} дн. ({longest.city})"
         )
 
     return "\n".join(lines) + "\n"
