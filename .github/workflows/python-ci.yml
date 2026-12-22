@@ -1,0 +1,66 @@
+name: Python CI - Lab 6
+
+on:
+  push:
+    branches: [lab6, main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: python
+
+jobs:
+  test-and-build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    env:
+      PYTHONUTF8: "1"
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and development dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Check code with Ruff
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Check CLI exit codes
+        shell: bash
+        run: |
+          kzp-report data/input.csv out/ci-report.txt
+          test -s out/ci-report.txt
+
+          status=0
+          kzp-report data/invalid.csv out/ci-invalid-report.txt || status=$?
+          test "$status" -eq 2
+          test ! -e out/ci-invalid-report.txt
+
+      - name: Build wheel
+        run: python -m build --wheel
+
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.os }}
+          path: python/dist/*.whl
+          if-no-files-found: error

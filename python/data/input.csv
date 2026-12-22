@@ -1,0 +1,7 @@
+tracking,weight,city,status,days
+P001,2.5,Львів,in_transit,2
+P002,10.0,Київ,delivered,4
+P003,0.8,Одеса,in_transit,3
+P004,4.2,Харків,created,5
+P005,3.5,Дніпро,delivered,2
+P006,6.0,Львів,in_transit,7

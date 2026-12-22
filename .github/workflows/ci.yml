@@ -4,8 +4,10 @@ run-name: ${{ github.event.pull_request.title || github.event.head_commit.messag
 
 on:
   push:
-    branches: [main]
-    tags: ['v*']
+    branches: [main, lab6]
+    tags:
+      - 'v*'
+      - '!v6.*'
   pull_request:
     branches: [main]
 
