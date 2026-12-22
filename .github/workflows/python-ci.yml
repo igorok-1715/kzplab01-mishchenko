@@ -2,12 +2,16 @@ name: Python CI - Lab 6
 
 on:
   push:
-    branches: [lab6, python]
+    branches: [lab6, main]
   pull_request:
-    branches: [python]
+    branches: [main]
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: python
 
 jobs:
   test-and-build:
@@ -58,5 +62,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: wheel-${{ matrix.os }}
-          path: dist/*.whl
+          path: python/dist/*.whl
           if-no-files-found: error
