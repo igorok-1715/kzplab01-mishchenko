@@ -18,7 +18,7 @@
 
 Створити Python-застосунок для читання, валідації й аналізу CSV із даними про посилки. Реалізувати текстовий звіт, запуск через CLI, тести pytest, перевірки Ruff та збірку wheel. У додатковому завданні реалізувати потокову обробку CSV й порівняти її зі звичайним режимом.
 
-Предметну область лабораторних №1–5 збережено. Java-проєкт доступний у гілці `java`. Для нового PR у `main` підготовлено проміжну структуру, де Java залишається в корені репозиторію, а Python-проєкт міститься в `python/`.
+Предметну область лабораторних №1–5 збережено. Після злиття PR #74 Python-проєкт у гілці `main` розміщено в каталозі `python/`, а Java-проєкт міститься в корені репозиторію.
 
 ## 3. Формат вхідного CSV
 
@@ -206,34 +206,35 @@ All checks passed!
 
 ## 12. GitHub Actions
 
-Python CI встановлює пакет, запускає pytest і Ruff, перевіряє коди CLI `0` і `2`, збирає та публікує wheel.
+Python CI встановлює пакет, запускає pytest і Ruff, перевіряє коди завершення CLI `0` і `2`, збирає та публікує wheel.
 
-| ОС | Python CI №1 (`8d80a68`) | Python CI №2 (`e8e3137`) |
+Фінальний запуск **Python CI №16** для коміту `51570b7` у гілці `main` завершився зі статусом **Success** за **41 с**.
+
+| ОС | Runner | Результат |
 |---|---|---|
-| Ubuntu | Success | Success |
-| Windows | Success | Success |
-| macOS | Success | Success |
-| Wheel-артефакти | 3 | 3 |
+| Ubuntu | `ubuntu-latest` | Success |
+| Windows | `windows-latest` | Success |
+| macOS | `macos-15-intel` | Success |
 
-Запуск №2 перевірив потокову обробку й тривав 54 с. Ці результати підтверджено до перенесення Python-проєкту в каталог `python/`. Спільні перевірки Java та Python для нового PR у `main` ще потрібно підтвердити.
+Опубліковано **3 wheel-артефакти**, по одному для кожної ОС.
 
 [Запуски GitHub Actions](https://github.com/igorok-1715/kzplab01-mishchenko/actions)
 
 ## 13. GitHub Issues і Pull Request
 
-| Issue | Зміна | Перевірка |
+| Issue | Зміна | Статус |
 |---|---|---|
-| [#64](https://github.com/igorok-1715/kzplab01-mishchenko/issues/64) | Python-пакет і віртуальне середовище | Встановлення пакета |
-| [#65](https://github.com/igorok-1715/kzplab01-mishchenko/issues/65) | Loader, валідація та DataError | Коректний і помилковий CSV |
-| [#66](https://github.com/igorok-1715/kzplab01-mishchenko/issues/66) | Аналіз посилок і колекції | Контрольні підсумки |
-| [#67](https://github.com/igorok-1715/kzplab01-mishchenko/issues/67) | Звіт і CLI | Коди `0` і `2`, запис UTF-8 |
-| [#68](https://github.com/igorok-1715/kzplab01-mishchenko/issues/68) | Pytest, Ruff і wheel | Локальні тести й встановлення wheel |
-| [#69](https://github.com/igorok-1715/kzplab01-mishchenko/issues/69) | CI, документація та реліз | Python CI підтверджено, оформлення триває |
-| [#70](https://github.com/igorok-1715/kzplab01-mishchenko/issues/70) | Потокова обробка | Тести й бенчмарк |
+| [#64](https://github.com/igorok-1715/kzplab01-mishchenko/issues/64) | Python-пакет і віртуальне середовище | Закрито |
+| [#65](https://github.com/igorok-1715/kzplab01-mishchenko/issues/65) | Loader, валідація та `DataError` | Закрито |
+| [#66](https://github.com/igorok-1715/kzplab01-mishchenko/issues/66) | Аналіз посилок і колекції | Закрито |
+| [#67](https://github.com/igorok-1715/kzplab01-mishchenko/issues/67) | Звіт і CLI | Закрито |
+| [#68](https://github.com/igorok-1715/kzplab01-mishchenko/issues/68) | Pytest, Ruff і wheel | Закрито |
+| [#69](https://github.com/igorok-1715/kzplab01-mishchenko/issues/69) | CI, документація та реліз | Закрито |
+| [#70](https://github.com/igorok-1715/kzplab01-mishchenko/issues/70) | Потокова обробка | Закрито |
 
-[PR #71](https://github.com/igorok-1715/kzplab01-mishchenko/pull/71) злито з `lab6` у `python`. У ньому пройшли 6 перевірок. Після злиття Issues залишилися відкритими, оскільки цільовою гілкою була `python`, а основною є `main`.
+[PR #71](https://github.com/igorok-1715/kzplab01-mishchenko/pull/71) злито з `lab6` у `python`. У ньому пройшло шість перевірок.
 
-Для нового PR у `main` підготовлено коміт `7b17c20`. У його описі використовуються такі рядки:
+Підсумковий [PR #74](https://github.com/igorok-1715/kzplab01-mishchenko/pull/74) злито з `lab6` у `main` після успішного проходження всіх 12 перевірок. В описі PR вказано:
 
 ```text
 Closes #64
@@ -245,7 +246,7 @@ Closes #69
 Closes #70
 ```
 
-Злиття нового PR, закриття Issues та публікацію тегу `v6.0.0` ще не підтверджено.
+Після злиття GitHub автоматично закрив усі сім Issues. На коміті злиття `c087c62` створено й опубліковано Git-тег [`v6.0.0`](https://github.com/igorok-1715/kzplab01-mishchenko/tree/v6.0.0).
 
 ## 14. Додаткове завдання ⭐ — потокова обробка великого CSV
 
@@ -361,4 +362,4 @@ Closes #70
 
 Для варіанта №15 реалізовано аналіз доставлення посилок, валідацію CSV, CLI та звіт у UTF-8. Пройшли 18 тестів, Ruff і Python CI на трьох ОС. Потоковий режим обробив 100 000 записів із тими самими підсумками та меншим піком виділень пам’яті Python.
 
-PR #71 уже злито в `python`. Результат нового PR у `main`, закриття Issues і тег `v6.0.0` потрібно додати до звіту після їх підтвердження.
+PR #74 злито в `main`, усі сім Issues #64–#70 закрито, а тег `v6.0.0` опубліковано. Python CI №16 на `main` успішно пройшов на Ubuntu, Windows і macOS та опублікував три wheel-артефакти.
