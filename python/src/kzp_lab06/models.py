@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Protocol, runtime_checkable
 
 
 class Status(StrEnum):
@@ -99,3 +100,41 @@ class DeliveryCostSummary:
     """Середня вартість доставки за містами у стабільному порядку."""
 
     average_by_city: tuple[tuple[str, float], ...]
+
+
+class PricedParcel(Protocol):
+    """Описує дані, потрібні для розрахунку вартості доставки."""
+
+    @property
+    def city(self) -> str:
+        """Повернути місто доставки."""
+        ...
+
+    def delivery_cost(self) -> int:
+        """Повернути вартість доставки в гривнях."""
+        ...
+
+
+@runtime_checkable
+class DetailedParcel(PricedParcel, Protocol):
+    """Доповнює базовий протокол даними для детального звіту."""
+
+    @property
+    def tracking(self) -> str:
+        """Повернути номер відстеження."""
+        ...
+
+    @property
+    def weight(self) -> float:
+        """Повернути вагу в кілограмах."""
+        ...
+
+    @property
+    def status(self) -> Status:
+        """Повернути статус посилки."""
+        ...
+
+    @property
+    def days(self) -> int:
+        """Повернути термін доставки в днях."""
+        ...

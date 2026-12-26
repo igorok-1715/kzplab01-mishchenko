@@ -8,6 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .csv_source import CsvSource
 from .errors import DataError
 from .models import ExpressParcel, Parcel, RegularParcel, Status
 
@@ -51,7 +52,7 @@ def iter_parcels(path: str | Path) -> Iterator[Parcel]:
 
     try:
         with (
-            Path(path).open("r", encoding="utf-8", newline="") as source,
+            CsvSource(path) as source,
             TemporaryDirectory() as temp_dir,
             closing(sqlite3.connect(Path(temp_dir) / "tracking.sqlite")) as index,
         ):

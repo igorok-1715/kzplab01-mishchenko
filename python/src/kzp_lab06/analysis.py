@@ -1,6 +1,8 @@
 """Аналіз доставлення посилок для варіанта №15."""
 
-from .models import DeliveryCostSummary, Parcel, Status
+from collections.abc import Iterable
+
+from .models import DeliveryCostSummary, Parcel, PricedParcel, Status
 
 
 def analyze_parcels(
@@ -48,7 +50,7 @@ def analyze_parcels(
     return result
 
 
-def analyze_delivery_costs(parcels: list[Parcel]) -> DeliveryCostSummary:
+def analyze_delivery_costs(parcels: Iterable[PricedParcel]) -> DeliveryCostSummary:
     """Обчислити середню вартість доставки для кожного міста."""
     totals: dict[str, tuple[int, int]] = {}
 
