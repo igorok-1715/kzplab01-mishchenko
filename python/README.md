@@ -1073,4 +1073,4 @@ All checks passed!
 v7.0.0
 ```
 
-Тег буде створено після фінального злиття гілки `lab7` у `main`.
+PR [#81](https://github.com/igorok-1715/kzplab01-mishchenko/pull/81) злито в `main`. Тег [`v7.0.0`](https://github.com/igorok-1715/kzplab01-mishchenko/tree/v7.0.0) опубліковано на коміті `61fa355`. CI №23 для тегу пройшов на Ubuntu, Windows і macOS за 47 с та опублікував 3 wheel-артефакти.
