@@ -13,7 +13,7 @@ class Status(StrEnum):
     DELIVERED = "delivered"
 
 
-@dataclass(init=False, slots=True)
+@dataclass(init=False, slots=True, eq=False, repr=False)
 class Parcel:
     """Базова модель посилки з перевіркою терміну доставки."""
 
@@ -44,6 +44,34 @@ class Parcel:
     def delivery_cost(self) -> int:
         """Повернути вартість доставки за тарифом конкретного підтипу."""
         raise NotImplementedError
+
+    def __str__(self) -> str:
+        """Повернути короткий опис посилки."""
+        return f"{self.tracking} — {self.city}, {self.days} дн."
+
+    def __repr__(self) -> str:
+        """Повернути представлення посилки з усіма її полями."""
+        return (
+            f"{type(self).__name__}(tracking={self.tracking!r}, "
+            f"weight={self.weight!r}, city={self.city!r}, "
+            f"status=Status.{self.status.name}, days={self.days})"
+        )
+
+    def __eq__(self, other: object) -> bool:
+        """Порівняти поля посилок одного класу."""
+        if not isinstance(other, Parcel) or self.__class__ is not other.__class__:
+            return NotImplemented
+        return (
+            self.tracking == other.tracking
+            and self.weight == other.weight
+            and self.city == other.city
+            and self.status == other.status
+            and self.days == other.days
+        )
+
+    def sort_key(self) -> tuple[str, int, str]:
+        """Повернути ключ сортування за містом, терміном і номером посилки."""
+        return self.city.casefold(), self.days, self.tracking
 
 
 class RegularParcel(Parcel):

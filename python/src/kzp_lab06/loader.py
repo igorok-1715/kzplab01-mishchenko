@@ -9,13 +9,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .errors import DataError
-from .models import Parcel, Status
+from .models import ExpressParcel, Parcel, RegularParcel, Status
 
 FIELDS = ("tracking", "weight", "city", "status", "days")
+EXPRESS_MAX_DAYS = 2
 
 
 def parse_row(row: dict[str | None, str | list[str] | None]) -> Parcel:
-    """Перетворити один рядок CSV на об’єкт Parcel."""
+    """Перетворити рядок CSV на стандартну або експрес-посилку."""
     if None in row:
         raise ValueError("Зайве значення в рядку")
 
@@ -34,7 +35,8 @@ def parse_row(row: dict[str | None, str | list[str] | None]) -> Parcel:
     if days < 0:
         raise ValueError("Кількість днів не може бути від’ємною")
 
-    return Parcel(
+    parcel_class = ExpressParcel if days <= EXPRESS_MAX_DAYS else RegularParcel
+    return parcel_class(
         tracking=values["tracking"],
         weight=weight,
         city=values["city"],
