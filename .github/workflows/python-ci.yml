@@ -1,8 +1,9 @@
-name: Python CI - Lab 6
+name: Python CI - Lab 7
 
 on:
   push:
-    branches: [lab6, main]
+    branches: [lab6, lab7, main]
+    tags: ['v7.*']
   pull_request:
     branches: [main]
 

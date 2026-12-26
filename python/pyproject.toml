@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kzp-parcel-report"
-version = "6.0.0"
-description = "Lab 6, variant 15: parcel delivery analysis"
+version = "7.0.0"
+description = "Lab 7, variant 15: object-oriented parcel delivery analysis"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
