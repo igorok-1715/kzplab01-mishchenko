@@ -964,7 +964,6 @@ GitHub Actions:
 | [#78](https://github.com/igorok-1715/kzplab01-mishchenko/issues/78) | Тестування, сумісність, Ruff та пакетування wheel |
 | [#79](https://github.com/igorok-1715/kzplab01-mishchenko/issues/79) | Кросплатформний CI та версіонування |
 | [#80](https://github.com/igorok-1715/kzplab01-mishchenko/issues/80) | Protocol, контекстний менеджер та benchmark |
-| Документаційний Issue — номер ще не підтверджено | Документація та фінальний Pull Request |
 
 Цільові гілки фінального Pull Request:
 
